@@ -2,8 +2,8 @@ import React, { useState, useEffect, useCallback } from "react";
 import { APP_STATE_EVENT } from "./RepsTab.jsx";
 
 /* ============================================================
-   SKILL CALISTHENICS — 10 weken, drie trainingen en twee keer
-   balans per week.
+   SKILL CALISTHENICS — 10 weken, drie sessies per week op dagen
+   die je zelf kiest: zwaar, licht, zwaar, elk met 10 minuten balans.
    Week 1–6 bouw je gecontroleerd op, want pezen passen zich pas
    na 6–8 weken aan. Pas in week 7–10 komen de zwaardere stappen.
    Je schuift zelf door naar de volgende week; de app laat zien
@@ -20,19 +20,37 @@ const storage = {
   async set(k, v) { localStorage.setItem(k, v); },
 };
 
-/* ---------- Weekritme ---------- */
+/* ---------- Weekritme ----------
+   Drie sessies per week, op dagen die je zelf kiest, maar wel in deze
+   volgorde: zo blijft zwaar en licht elkaar afwisselen. De balans die eerst
+   op twee losse dagen stond, zit nu in elke sessie. */
 
-const DAYS = ["ma", "di", "wo", "do", "vr", "za", "zo"];
-const DAY_LABEL = { ma: "Maandag", di: "Dinsdag", wo: "Woensdag", do: "Donderdag", vr: "Vrijdag", za: "Zaterdag", zo: "Zondag" };
-const RHYTHM = { ma: "zwaar", di: "balans", wo: "licht", do: "balans", vr: "zwaar", za: "rust", zo: "rust" };
-const TRAIN_DAYS = DAYS.filter((d) => RHYTHM[d] !== "rust");
+const SESSIONS = [
+  { id: "s1", label: "Sessie 1", kind: "zwaar" },
+  { id: "s2", label: "Sessie 2", kind: "licht" },
+  { id: "s3", label: "Sessie 3", kind: "zwaar" },
+];
 
 const KINDS = {
-  zwaar:  { label: "Zwaar",  color: ACCENT,    note: "Skills op je grens, en de pees-variant van de basisoefeningen." },
-  licht:  { label: "Licht",  color: "#5AA9E6", note: "Skills met makkelijkere varianten, en de basisoefeningen in normaal tempo." },
-  balans: { label: "Balans", color: "#E4C05A", note: "10 minuten balans." },
-  rust:   { label: "Rust",   color: "#525252", note: "Rustdag." },
+  zwaar: { label: "Zwaar", color: ACCENT,    note: "Skills op je grens, en de pees-variant van de basisoefeningen." },
+  licht: { label: "Licht", color: "#5AA9E6", note: "Skills met makkelijkere varianten, en de basisoefeningen in normaal tempo." },
 };
+
+/* Oudere opslag hield de vinkjes per weekdag bij (ma…zo, met losse
+   balansdagen). Maandag, woensdag en vrijdag waren de drie trainingen. */
+const OLD_DAY_TO_SESSION = { ma: "s1", wo: "s2", vr: "s3" };
+function migrate(state) {
+  const done = {};
+  Object.entries(state.done || {}).forEach(([w, days]) => {
+    const out = {};
+    Object.entries(days || {}).forEach(([k, date]) => {
+      const id = OLD_DAY_TO_SESSION[k] || (SESSIONS.some((x) => x.id === k) ? k : null);
+      if (id) out[id] = date;
+    });
+    done[w] = out;
+  });
+  return { ...state, done };
+}
 
 const PHASES = [
   { weeks: [1, 2, 3, 4, 5, 6], name: "Gecontroleerd opbouwen", note: "De consolidatiefase. Je pezen passen zich pas na 6–8 weken aan, dus nu nog niet de zware stappen." },
@@ -40,10 +58,11 @@ const PHASES = [
 ];
 const phaseOf = (week) => PHASES.find((p) => p.weeks.includes(week));
 
-/* ---------- Wat er per twee weken aan bod komt ---------- */
+/* ---------- Wat er per twee weken aan bod komt ----------
+   Balans staat hier ook in, maar krijgt in de sessie een eigen blok van
+   10 minuten; PARTS zijn de skills daarna. */
 
 const PARTS = [
-  ["balans", "Balans"],
   ["core", "Core en grip"],
   ["bar", "Mobiliteit en bar"],
   ["benen", "Benen"],
@@ -129,7 +148,6 @@ const iso = (d = new Date()) => {
   const x = new Date(d);
   return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`;
 };
-const TODAY_KEY = () => DAYS[(new Date().getDay() + 6) % 7];
 const shortDate = (s) => {
   if (!s) return "";
   const [y, m, d] = s.split("-").map(Number);
@@ -176,7 +194,7 @@ export default function SkillsTab({ onExit, onPersist }) {
       let loaded = { ...DEFAULT_STATE };
       try {
         const r = await storage.get(KEY);
-        if (r && r.value) loaded = { ...DEFAULT_STATE, ...JSON.parse(r.value) };
+        if (r && r.value) loaded = migrate({ ...DEFAULT_STATE, ...JSON.parse(r.value) });
       } catch (e) { /* eerste keer */ }
       if (!cancelled) setState(loaded);
     })();
@@ -190,7 +208,7 @@ export default function SkillsTab({ onExit, onPersist }) {
       if (e.detail?.key !== KEY) return;
       try {
         const r = await storage.get(KEY);
-        if (r && r.value) setState({ ...DEFAULT_STATE, ...JSON.parse(r.value) });
+        if (r && r.value) setState(migrate({ ...DEFAULT_STATE, ...JSON.parse(r.value) }));
       } catch (err) { /* onleesbaar: houd wat er staat */ }
     };
     window.addEventListener(APP_STATE_EVENT, onRemote);
@@ -219,9 +237,9 @@ export default function SkillsTab({ onExit, onPersist }) {
   const week = state.week;
   const weekDone = state.done[week] || {};
 
-  const toggle = (dk) => {
+  const toggle = (id) => {
     const wk = { ...weekDone };
-    if (wk[dk]) delete wk[dk]; else wk[dk] = today;
+    if (wk[id]) delete wk[id]; else wk[id] = today;
     const done = { ...state.done, [week]: wk };
     save({ ...state, done, lastCompletedDate: latestDate(done) });
   };
@@ -229,7 +247,7 @@ export default function SkillsTab({ onExit, onPersist }) {
   const saveTest = (w, values) =>
     save({ ...state, tests: { ...state.tests, [`w${w}`]: { ...values, date: today } } });
 
-  const sessions = TRAIN_DAYS.filter((d) => weekDone[d]).length;
+  const sessions = SESSIONS.filter((x) => weekDone[x.id]).length;
 
   const advance = () => {
     const log = [...state.log, { week, action: "door", date: today, sessions }];
@@ -394,7 +412,7 @@ function Intro({ onStart, onExit }) {
           </h1>
           <div className="mt-8 space-y-4 text-[14px] leading-relaxed text-neutral-400">
             <p>Pezen passen zich pas na 6–8 weken aan. Daarom bouw je zes weken gecontroleerd op, en zet je pas in week 7–10 de zwaardere stappen.</p>
-            <p>Elke week: zwaar op maandag en vrijdag, licht op woensdag, en op dinsdag en donderdag tien minuten balans. Het weekend is rust.</p>
+            <p>Elke week drie sessies, op dagen die jij kiest: zwaar, licht, zwaar. Elke sessie begint met tien minuten balans.</p>
             <p>Je schuift zelf door naar de volgende week. Voelen je pezen pijnlijk, of ga je erg snel? Dan herhaal je de week.</p>
           </div>
         </div>
@@ -413,10 +431,10 @@ function Intro({ onStart, onExit }) {
 function ThisWeek({ state, onToggle, onSaveTest, onAdvance, onRepeat }) {
   const week = state.week;
   const phase = phaseOf(week);
-  const todayKey = TODAY_KEY();
-  const [open, setOpen] = useState(todayKey);
   const weekDone = state.done[week] || {};
-  const sessions = TRAIN_DAYS.filter((d) => weekDone[d]).length;
+  const nextId = (SESSIONS.find((x) => !weekDone[x.id]) || {}).id;
+  const [open, setOpen] = useState(nextId || null);
+  const sessions = SESSIONS.filter((x) => weekDone[x.id]).length;
 
   return (
     <main className="px-5">
@@ -424,40 +442,37 @@ function ThisWeek({ state, onToggle, onSaveTest, onAdvance, onRepeat }) {
       <Eyebrow className="mt-5">Week {week} · {phase.name}</Eyebrow>
       <h1 className="mt-2 text-[32px] font-bold leading-none tracking-tight">Week {week}</h1>
       <p className="mt-4 text-[13px] leading-relaxed text-neutral-400">{phase.note}</p>
-      <div className="mt-3 text-xs tabular-nums text-neutral-500">{sessions} van {TRAIN_DAYS.length} sessies afgevinkt</div>
+      <div className="mt-3 text-xs tabular-nums text-neutral-500">{sessions} van {SESSIONS.length} sessies afgevinkt · op dagen die jij kiest</div>
 
       <ul className="mt-6 space-y-px overflow-hidden rounded-2xl border border-neutral-800">
-        {DAYS.map((dk) => {
-          const kind = RHYTHM[dk];
+        {SESSIONS.map(({ id, label, kind }) => {
           const k = KINDS[kind];
-          const isOpen = open === dk;
-          const isToday = dk === todayKey;
-          const doneOn = weekDone[dk];
+          const isOpen = open === id;
+          const isNext = id === nextId;
+          const doneOn = weekDone[id];
           return (
-            <li key={dk} className="bg-neutral-900">
+            <li key={id} className="bg-neutral-900">
               <div className="flex items-center gap-3 px-4 py-3.5">
-                <button onClick={() => setOpen(isOpen ? null : dk)} aria-expanded={isOpen}
+                <button onClick={() => setOpen(isOpen ? null : id)} aria-expanded={isOpen}
                   className={`flex min-w-0 flex-1 items-center gap-3 text-left ${RING}`}>
                   <span className="h-2.5 w-2.5 shrink-0" style={{ backgroundColor: k.color }} />
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-2">
-                      <span className="text-[15px] font-bold leading-tight">{DAY_LABEL[dk]}</span>
-                      {isToday && <span className="text-[9px] font-bold uppercase tracking-[0.16em]" style={{ color: ACCENT }}>Vandaag</span>}
+                      <span className="text-[15px] font-bold leading-tight">{label}</span>
+                      {isNext && <span className="text-[9px] font-bold uppercase tracking-[0.16em]" style={{ color: ACCENT }}>Volgende</span>}
                     </span>
                     <span className="mt-0.5 block text-xs text-neutral-500">
                       {k.label}{doneOn ? ` · gedaan ${shortDate(doneOn)}` : ""}
                     </span>
                   </span>
-                  {kind !== "rust" && <span className="shrink-0 text-xs text-neutral-600">{isOpen ? "▴" : "▾"}</span>}
+                  <span className="shrink-0 text-xs text-neutral-600">{isOpen ? "▴" : "▾"}</span>
                 </button>
-                {kind !== "rust" && (
-                  <button onClick={() => onToggle(dk)} aria-pressed={!!doneOn} aria-label={`${DAY_LABEL[dk]} afvinken`}
-                    className={`-mr-1 p-1 ${RING}`}>
-                    <Check on={!!doneOn} />
-                  </button>
-                )}
+                <button onClick={() => onToggle(id)} aria-pressed={!!doneOn} aria-label={`${label} afvinken`}
+                  className={`-mr-1 p-1 ${RING}`}>
+                  <Check on={!!doneOn} />
+                </button>
               </div>
-              {isOpen && kind !== "rust" && (
+              {isOpen && (
                 <div className="border-t border-neutral-800 px-4 pb-5">
                   <Session kind={kind} week={week} tests={state.tests} />
                 </div>
@@ -481,29 +496,20 @@ function Session({ kind, week, tests }) {
   const parts = PARTS.filter(([id]) => b[id]);
   const fewPullups = week >= 9 && tests.w6 && Number(tests.w6.pullups) < MUSCLE_UP_PULLUPS;
 
-  if (kind === "balans") {
-    return (
-      <>
-        <Section title="10 minuten">
-          <p className="text-[13px] leading-relaxed text-neutral-300">{b.balans}</p>
-        </Section>
-        <p className="mt-3 text-[12px] leading-relaxed text-neutral-500">
-          Vaak kort oefenen werkt beter dan af en toe lang. Verdeel de tien minuten over korte pogingen met rust ertussen.
-        </p>
-        {week <= 6 && (
-          <p className="mt-2 text-[12px] leading-relaxed text-neutral-500">
-            Loopt je frog stand vast? Een elbow lever is een optionele extra.
-          </p>
-        )}
-      </>
-    );
-  }
-
   const heavy = kind === "zwaar";
   return (
     <>
       <Section title="Warming-up · 5–10 min">
         <Bullets items={WARMUP} />
+      </Section>
+
+      {/* Balans direct na de warming-up, nog fris: dit was eerst twee losse dagen. */}
+      <Section title="Balans · 10 min">
+        <p className="text-[13px] leading-relaxed text-neutral-300">{b.balans}</p>
+        <p className="mt-2 text-[12px] leading-relaxed text-neutral-500">
+          Korte pogingen met rust ertussen. Vaak kort oefenen werkt beter dan af en toe lang.
+          {week <= 6 ? " Loopt je frog stand vast? Een elbow lever is een optionele extra." : ""}
+        </p>
       </Section>
 
       <Section title={heavy ? "Skills op je grens" : "Skills, makkelijkere variant"}>
@@ -724,19 +730,20 @@ function Schema({ current }) {
 
       <Section title="Elke week" className="mt-7">
         <ul className="space-y-px overflow-hidden rounded-2xl border border-neutral-800">
-          {DAYS.map((dk) => {
-            const k = KINDS[RHYTHM[dk]];
+          {SESSIONS.map(({ id, label, kind }) => {
+            const k = KINDS[kind];
             return (
-              <li key={dk} className="flex items-start gap-3 bg-neutral-900 px-4 py-3">
+              <li key={id} className="flex items-start gap-3 bg-neutral-900 px-4 py-3">
                 <span className="mt-1.5 h-2 w-2 shrink-0" style={{ backgroundColor: k.color }} />
-                <span className="w-9 shrink-0 text-[13px] font-bold">{dk.charAt(0).toUpperCase() + dk.slice(1)}</span>
-                <span className="text-[13px] leading-relaxed text-neutral-300">{k.note}</span>
+                <span className="w-16 shrink-0 text-[13px] font-bold">{label}</span>
+                <span className="text-[13px] leading-relaxed text-neutral-300">{k.label}: 10 min balans, dan {k.note.charAt(0).toLowerCase() + k.note.slice(1)}</span>
               </li>
             );
           })}
         </ul>
         <p className="mt-3 text-[12px] leading-relaxed text-neutral-500">
-          Afwisselend zwaar en licht trainen, en alleen kort echt zwaar gaan, komt uit de peesvideo. De basisoefeningen
+          Je kiest zelf op welke dagen, maar houd de volgorde aan. Liefst niet twee dagen achter elkaar,
+          bijvoorbeeld maandag, woensdag en vrijdag. Afwisselend zwaar en licht trainen, en alleen kort echt zwaar gaan, komt uit de peesvideo. De basisoefeningen
           minstens twee keer per week komt van MattButtersThenics. Vaak balans oefenen komt van Jacob Juul Hansen.
         </p>
       </Section>
@@ -744,11 +751,11 @@ function Schema({ current }) {
       <Section title="Basisoefeningen" className="mt-7">
         <div className="space-y-3">
           <div>
-            <div className="text-[11px] font-bold uppercase tracking-[0.14em]" style={{ color: KINDS.zwaar.color }}>Zware dag</div>
+            <div className="text-[11px] font-bold uppercase tracking-[0.14em]" style={{ color: KINDS.zwaar.color }}>Zware sessie</div>
             <p className="mt-0.5 text-[13px] leading-relaxed text-neutral-300">{BASE_HEAVY}</p>
           </div>
           <div>
-            <div className="text-[11px] font-bold uppercase tracking-[0.14em]" style={{ color: KINDS.licht.color }}>Lichte dag</div>
+            <div className="text-[11px] font-bold uppercase tracking-[0.14em]" style={{ color: KINDS.licht.color }}>Lichte sessie</div>
             <p className="mt-0.5 text-[13px] leading-relaxed text-neutral-300">{BASE_LIGHT}</p>
           </div>
           <div>
@@ -773,7 +780,7 @@ function Schema({ current }) {
                     {isNow && <span className="text-[9px] font-bold uppercase tracking-[0.16em]" style={{ color: ACCENT }}>Nu · week {current}</span>}
                   </div>
                   <ul className="mt-3 space-y-2.5">
-                    {PARTS.filter(([id]) => b[id]).map(([id, label]) => (
+                    {[["balans", "Balans"], ...PARTS].filter(([id]) => b[id]).map(([id, label]) => (
                       <li key={id}>
                         <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-neutral-500">{label}</div>
                         <div className="mt-0.5 text-[13px] leading-relaxed text-neutral-300">{b[id]}</div>

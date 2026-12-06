@@ -61,8 +61,10 @@ Reps and Mobility run 56 days (day 1 baseline, day 56 retest). After the retest
 `currentDay` stays at 56 and `isFinished` shows an end screen instead of the
 test form.
 
-Skills runs 10 weeks on a fixed weekly rhythm (ma/vr heavy, wo light, di/do
-balance, weekend rest). You move to the next week yourself; weeks 4, 6 and 8
+Skills runs 10 weeks of three sessions a week (`SESSIONS`: heavy, light, heavy),
+done in that order on days you pick; each session opens with 10 minutes of
+balance. Ticks are stored per session id (`s1`…`s3`); `migrate()` maps older
+per-weekday ticks (ma/wo/vr) onto them. You move to the next week yourself; weeks 4, 6 and 8
 show the sources' criteria first, weeks 6 and 10 need their test saved, and
 "week herhalen" clears that week's ticks. `lastCompletedDate` is the latest day
 anything was ticked.
