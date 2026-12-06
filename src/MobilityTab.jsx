@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback } from "react";
+import { ACCENT, ACCENT_SOFT, NEUTRAL as N, CAT, C as TOK, font } from "./tokens.js";
+const ACCENT_MID = TOK.accentMid;
 import { APP_STATE_EVENT } from "./RepsTab.jsx";
 
 /* ============================================================
@@ -14,7 +16,6 @@ import { APP_STATE_EVENT } from "./RepsTab.jsx";
 export const MOBILITY_STORAGE_KEY = "dailymobility:v1";
 const KEY = MOBILITY_STORAGE_KEY;
 const TOTAL_DAYS = 56;
-const ACCENT = "#5AA9E6";
 
 /* window.storage bestaat niet in deze app; val terug op localStorage met
    dezelfde vorm ({value} terug uit get). */
@@ -27,13 +28,13 @@ const storage =
 /* ---------- Lichaamsdelen ---------- */
 
 const REGIONS = {
-  hip:       { label: "Heup",         short: "Heup",     color: "#5AA9E6", hint: "Heupbuigers, liezen, rotatie" },
-  hamstring: { label: "Hamstrings",   short: "Hams",     color: "#6FD3C7", hint: "Achterketen: hamstrings en bilspieren" },
-  spine:     { label: "Rug",          short: "Rug",      color: "#B79BE8", hint: "Onderrug en borstwervelkolom" },
-  shoulder:  { label: "Schouder",     short: "Schouder", color: "#E8A05A", hint: "Schouders, borst en lats" },
-  ankle:     { label: "Enkel & voet", short: "Enkel",    color: "#E4C05A", hint: "Enkelbuiging, kuit en voetboog" },
-  wrist:     { label: "Pols",         short: "Pols",     color: "#D98A9E", hint: "Polsen en onderarmen" },
-  flow:      { label: "Flow",         short: "Flow",     color: "#9AA0A6", hint: "Doorlopende beweging over het hele lichaam" },
+  hip:       { label: "Heup",         short: "Heup",     color: CAT.clay, hint: "Heupbuigers, liezen, rotatie" },
+  hamstring: { label: "Hamstrings",   short: "Hams",     color: CAT.sand, hint: "Achterketen: hamstrings en bilspieren" },
+  spine:     { label: "Rug",          short: "Rug",      color: CAT.mauve, hint: "Onderrug en borstwervelkolom" },
+  shoulder:  { label: "Schouder",     short: "Schouder", color: CAT.slate, hint: "Schouders, borst en lats" },
+  ankle:     { label: "Enkel & voet", short: "Enkel",    color: CAT.sage, hint: "Enkelbuiging, kuit en voetboog" },
+  wrist:     { label: "Pols",         short: "Pols",     color: CAT.rose, hint: "Polsen en onderarmen" },
+  flow:      { label: "Flow",         short: "Flow",     color: CAT.stone, hint: "Doorlopende beweging over het hele lichaam" },
 };
 const FOCUS_REGIONS = ["hip", "hamstring", "spine", "shoulder", "ankle", "wrist"];
 
@@ -812,6 +813,23 @@ const EX = {
     cues: ["Het hele bereik is het punt: diep eronder én helemaal omhoog.", "Langzaam zakken is waar het meeste in zit."],
     avoid: ["Stuiteren onderaan."],
   },
+  tibraise: {
+    name: "Tib Raises", region: "ankle", role: "load", unit: "reps", perSide: false, base: 20,
+    secPerRep: 3, q: "tibialis raise wall tib raises",
+    levels: {
+      easier:   { name: "Rug tegen de muur, voeten dicht bij de muur", f: 1.2 },
+      standard: { name: "Rug tegen de muur, voeten een voet ver ervandaan", f: 1 },
+      harder:   { name: "Eén been tegelijk, boven 2 tellen stil", f: 0.6 },
+    },
+    setup: "Leun met je billen en rug tegen een muur, benen gestrekt en hielen op de grond. Hoe verder je voeten van de muur staan, hoe zwaarder.",
+    how: [
+      "Trek je tenen en voorvoeten zo hoog mogelijk naar je schenen.",
+      "Hou boven kort vast tot je de voorkant van je scheen voelt branden.",
+      "Laat je voeten gecontroleerd zakken tot ze net de grond raken.",
+    ],
+    cues: ["Benen gestrekt laten, de beweging zit alleen in je enkel.", "Het tegenwicht van kuitheffen: sterke schenen beschermen knie en enkel."],
+    avoid: ["Je voeten laten vallen in plaats van ze te laten zakken."],
+  },
   fingerext: {
     name: "Vingerstrekking tegen de tafel", region: "wrist", role: "load", unit: "reps", perSide: false, base: 20,
     secPerRep: 3, q: "finger extensor strengthening rubber band",
@@ -1111,7 +1129,7 @@ const DEFAULT_STATE = {
    App
    ============================================================ */
 
-export default function MobilityTab({ onExit, onPersist }) {
+export default function MobilityTab({ onPersist }) {
   const [state, setState] = useState(null);
   const [tab, setTab] = useState("today");
   const [sheet, setSheet] = useState(null);     // { id, mode: 'log' | 'read' }
@@ -1166,7 +1184,6 @@ export default function MobilityTab({ onExit, onPersist }) {
   if (!state.onboarded) {
     return (
       <Onboarding
-        onExit={onExit}
         onDone={(focus) => {
           const levels = {};
           EX_IDS.forEach((id) => { levels[id] = "standard"; });
@@ -1287,7 +1304,7 @@ export default function MobilityTab({ onExit, onPersist }) {
   return (
     <div className="min-h-screen bg-neutral-950 text-neutral-50" style={{ fontFamily: FONT }}>
       <div className="mx-auto max-w-md pb-28">
-        <Header state={state} onExit={onExit} />
+        <Header state={state} />
 
         {saveError && (
           <p className="mx-5 mb-4 border-l-2 border-neutral-700 pl-3 text-xs leading-relaxed text-neutral-400">
@@ -1308,7 +1325,7 @@ export default function MobilityTab({ onExit, onPersist }) {
         {tab === "progress" && <ProgressTab state={state} onPick={setReviewDay} onFocus={() => setFocusSheet(true)} onBar={setBar} onReset={resetAll} />}
       </div>
 
-      <Nav tab={tab} setTab={setTab} onExit={onExit} />
+      <Nav tab={tab} setTab={setTab} />
 
       {sheetEntry && (
         <ExerciseSheet
@@ -1336,7 +1353,7 @@ export default function MobilityTab({ onExit, onPersist }) {
   );
 }
 
-const FONT = '"Helvetica Neue", Helvetica, Arial, sans-serif';
+const FONT = font;
 const RING = "focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-50 focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-950";
 
 /* ---------- Kleine onderdelen ---------- */
@@ -1344,16 +1361,16 @@ const RING = "focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral
 function Splash() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-neutral-950" style={{ fontFamily: FONT }}>
-      <div className="text-[11px] font-bold uppercase tracking-[0.35em] text-neutral-700">Mobiliteit</div>
+      <div className="text-xs font-semibold text-neutral-700">Mobiliteit</div>
     </div>
   );
 }
 
 function Eyebrow({ children, className = "" }) {
-  return <div className={`text-[10px] font-bold uppercase tracking-[0.22em] text-neutral-500 ${className}`}>{children}</div>;
+  return <div className={`text-xs font-semibold text-neutral-500 ${className}`}>{children}</div>;
 }
 
-function Header({ state, onExit }) {
+function Header({ state }) {
   const streak = useMemo(() => {
     const dates = new Set(state.history.map((h) => h.date));
     let cur = iso();
@@ -1370,18 +1387,12 @@ function Header({ state, onExit }) {
   }, [state.history]);
 
   return (
-    <header className="flex items-center justify-between gap-3 px-5 pb-6 pt-7">
+    <header className="flex items-center justify-between gap-3 px-5 pb-5 pt-5">
       <div className="flex min-w-0 items-center gap-3">
-        {onExit && (
-          <button onClick={onExit}
-            className={`flex min-h-[44px] shrink-0 items-center rounded-lg border border-neutral-700 px-3.5 text-[10px] font-bold uppercase tracking-[0.16em] text-neutral-300 active:bg-neutral-800 ${RING}`}>
-            ← Plan
-          </button>
-        )}
-        <div className="truncate text-[11px] font-bold uppercase tracking-[0.3em]">Mobiliteit</div>
+        <div className="truncate text-xs font-semibold text-neutral-500">Dag <span className="tabular-nums text-neutral-50">{state.currentDay}</span> van {TOTAL_DAYS}</div>
       </div>
       {streak > 1 && (
-        <div className="shrink-0 text-[10px] font-bold uppercase tracking-[0.18em] text-neutral-500">
+        <div className="shrink-0 text-xs font-semibold text-neutral-500">
           <span className="tabular-nums" style={{ color: ACCENT }}>{streak}</span> op rij
         </div>
       )}
@@ -1397,7 +1408,7 @@ function DayBar({ exercises, logged }) {
       {exercises.map((e) => {
         const done = Math.min(e.goal, logged[e.id] || 0);
         return (
-          <div key={e.id} style={{ flexGrow: e.goal / total, flexBasis: 0, backgroundColor: "#282828" }}>
+          <div key={e.id} style={{ flexGrow: e.goal / total, flexBasis: 0, backgroundColor: N[800] }}>
             <div className="h-full" style={{ width: `${(done / e.goal) * 100}%`, backgroundColor: REGIONS[EX[e.id].region].color }} />
           </div>
         );
@@ -1408,7 +1419,7 @@ function DayBar({ exercises, logged }) {
 
 function Bar({ goal, logged, color }) {
   return (
-    <div className="h-1.5 w-full" style={{ backgroundColor: "#282828" }} aria-hidden="true">
+    <div className="h-1.5 w-full" style={{ backgroundColor: N[800] }} aria-hidden="true">
       <div className="h-full" style={{ width: `${Math.min(100, (logged / goal) * 100)}%`, backgroundColor: color }} />
     </div>
   );
@@ -1445,7 +1456,7 @@ function Today({ state, workout, logged, doneToday, programDone, onProgress, onO
       <button onClick={onFocus}
         className={`mt-4 flex w-full items-center justify-between gap-3 rounded-xl border border-neutral-800 bg-neutral-900 px-4 py-3 text-left ${RING}`}>
         <span className="min-w-0">
-          <span className="block text-[10px] font-bold uppercase tracking-[0.18em] text-neutral-500">Hoofdfocus</span>
+          <span className="block text-xs font-semibold text-neutral-500">Hoofdfocus</span>
           <span className="mt-0.5 block text-[15px] font-bold" style={{ color: focusRegion.color }}>{focusRegion.label}</span>
           {state.pendingFocus && (
             <span className="mt-0.5 block text-[11px] text-neutral-500">
@@ -1453,7 +1464,7 @@ function Today({ state, workout, logged, doneToday, programDone, onProgress, onO
             </span>
           )}
         </span>
-        <span className="shrink-0 text-[10px] font-bold uppercase tracking-[0.16em] text-neutral-500">Wissel</span>
+        <span className="shrink-0 text-xs font-semibold text-neutral-500">Wissel</span>
       </button>
 
       <div className="mt-5">
@@ -1472,7 +1483,7 @@ function Today({ state, workout, logged, doneToday, programDone, onProgress, onO
         <section className="mt-6">
           <div className="mb-3 flex items-baseline justify-between">
             <Eyebrow>Focus · {focusRegion.label}</Eyebrow>
-            <span className="text-[10px] uppercase tracking-[0.16em] text-neutral-700">Elke dag</span>
+            <span className="text-xs text-neutral-700">Elke dag</span>
           </div>
           <ul className="space-y-px overflow-hidden rounded-2xl border border-neutral-800">
             {focusItems.map((e) => (
@@ -1488,7 +1499,7 @@ function Today({ state, workout, logged, doneToday, programDone, onProgress, onO
         <section className="mt-7">
           <div className="mb-3 flex items-baseline justify-between">
             <Eyebrow>Onderhoud</Eyebrow>
-            <span className="text-[10px] uppercase tracking-[0.16em] text-neutral-700">Rouleert</span>
+            <span className="text-xs text-neutral-700">Rouleert</span>
           </div>
           <ul className="space-y-px overflow-hidden rounded-2xl border border-neutral-800">
             {restItems.map((e) => (
@@ -1503,8 +1514,8 @@ function Today({ state, workout, logged, doneToday, programDone, onProgress, onO
       <button
         onClick={onComplete}
         disabled={!anyLogged}
-        className={`mt-6 w-full rounded-xl py-4 text-xs font-bold uppercase tracking-[0.18em] transition-colors disabled:cursor-not-allowed disabled:bg-transparent disabled:text-neutral-700 ${RING}`}
-        style={anyLogged ? { backgroundColor: allDone ? ACCENT : "#1F1F1F", color: allDone ? "#0A0A0A" : "#FAFAFA" } : { border: "1px solid #1F1F1F" }}
+        className={`mt-6 w-full rounded-xl py-4 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:bg-transparent disabled:text-neutral-700 ${RING}`}
+        style={anyLogged ? { backgroundColor: allDone ? ACCENT : N[800], color: allDone ? N[950] : N[50] } : { border: `1px solid ${N[800]}` }}
       >
         {allDone ? "Dag afronden" : anyLogged ? "Dag nu al afronden" : "Log iets om de dag af te ronden"}
       </button>
@@ -1529,12 +1540,12 @@ function ExerciseRow({ entry, logged, isNew, onOpen }) {
           <div className="flex items-center gap-2">
             <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: region.color }} />
             <span className="truncate text-[15px] font-bold leading-tight">{ex.name}</span>
-            {isNew && <span className="shrink-0 text-[9px] font-bold uppercase tracking-[0.16em]" style={{ color: ACCENT }}>Nieuw</span>}
+            {isNew && <span className="shrink-0 text-xs font-semibold" style={{ color: ACCENT }}>Nieuw</span>}
           </div>
           <div className="mt-1 truncate text-xs text-neutral-500">{ROLES[ex.role].label} · {ex.levels[entry.level].name}</div>
         </div>
         <div className="shrink-0 pt-0.5 text-right">
-          <div className="text-[26px] font-bold leading-none tabular-nums tracking-tight" style={{ color: done ? ACCENT : "#FAFAFA" }}>
+          <div className="text-[26px] font-bold leading-none tabular-nums tracking-tight" style={{ color: done ? ACCENT : N[50] }}>
             {done ? "✓" : remaining}
           </div>
         </div>
@@ -1561,7 +1572,7 @@ function RestOfDay({ day, state, onFocus }) {
         </p>
       )}
       <button onClick={onFocus}
-        className={`mt-6 w-full rounded-xl border border-neutral-800 py-3.5 text-[10px] font-bold uppercase tracking-[0.18em] text-neutral-400 ${RING}`}>
+        className={`mt-6 w-full rounded-xl border border-neutral-800 py-3.5 text-xs font-semibold text-neutral-400 ${RING}`}>
         Hoofdfocus wisselen
       </button>
       <p className="mt-4 text-xs leading-relaxed text-neutral-600">
@@ -1595,8 +1606,8 @@ function Finished({ state, onProgress }) {
         </div>
       )}
       <button onClick={onProgress}
-        className={`mt-8 w-full rounded-xl py-4 text-xs font-bold uppercase tracking-[0.18em] ${RING}`}
-        style={{ backgroundColor: ACCENT, color: "#0A0A0A" }}>
+        className={`mt-8 w-full rounded-xl py-4 text-xs font-semibold ${RING}`}
+        style={{ backgroundColor: ACCENT, color: N[950] }}>
         Bekijk je voortgang
       </button>
       <p className="mt-3 text-xs leading-relaxed text-neutral-600">
@@ -1636,11 +1647,11 @@ function ExerciseSheet({ entry, logged, firstTime, readOnly, isFocus, onLevel, o
           return (
             <button key={l} onClick={() => onLevel(l)}
               className={`flex w-full items-start gap-3 bg-neutral-900 px-4 py-3.5 text-left ${RING}`}
-              style={on ? { backgroundColor: "#0C1824" } : undefined}>
+              style={on ? { backgroundColor: ACCENT_SOFT } : undefined}>
               <span className="mt-1 h-2.5 w-2.5 shrink-0 rounded-full border"
-                style={{ borderColor: on ? ACCENT : "#4A4A4A", backgroundColor: on ? ACCENT : "transparent" }} />
+                style={{ borderColor: on ? ACCENT : N[700], backgroundColor: on ? ACCENT : "transparent" }} />
               <span className="min-w-0">
-                <span className="block text-[10px] font-bold uppercase tracking-[0.18em]" style={{ color: on ? ACCENT : "#737373" }}>{LEVEL_LABEL[l]}</span>
+                <span className="block text-xs font-semibold" style={{ color: on ? ACCENT : N[500] }}>{LEVEL_LABEL[l]}</span>
                 <span className="mt-0.5 block text-[13px] leading-snug text-neutral-200">{ex.levels[l].name}</span>
               </span>
             </button>
@@ -1658,17 +1669,17 @@ function ExerciseSheet({ entry, logged, firstTime, readOnly, isFocus, onLevel, o
           <span className="h-2 w-2" style={{ backgroundColor: region.color }} />
           <Eyebrow>{region.label} · {ROLES[ex.role].label}</Eyebrow>
         </div>
-        <button onClick={onClose} className={`-mr-2 px-2 py-2 text-xs font-bold uppercase tracking-[0.18em] text-neutral-400 ${RING}`}>Sluiten</button>
+        <button onClick={onClose} className={`-mr-2 px-2 py-2 text-xs font-semibold text-neutral-400 ${RING}`}>Sluiten</button>
       </div>
 
       <div className="mx-auto w-full max-w-md flex-1 overflow-y-auto px-5 pb-10">
         <h2 className="mt-6 text-[30px] font-bold leading-none tracking-tight">{ex.name}</h2>
         <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1">
-          <span className="text-[10px] font-bold uppercase tracking-[0.18em]" style={{ color: ex.from ? ACCENT : "#525252" }}>
+          <span className="text-xs font-semibold" style={{ color: ex.from ? ACCENT : N[600] }}>
             {ex.from ? FROM_LABEL[ex.from] : "Toegevoegd"}
           </span>
           {isFocus && !browse && (
-            <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-neutral-600">Focusgebied · extra volume</span>
+            <span className="text-xs font-semibold text-neutral-600">Focusgebied · extra volume</span>
           )}
         </div>
 
@@ -1679,14 +1690,14 @@ function ExerciseSheet({ entry, logged, firstTime, readOnly, isFocus, onLevel, o
         <div className="mt-4 flex flex-wrap gap-2">
           {ex.video && (
             <a href={ex.video} target="_blank" rel="noreferrer"
-              className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2.5 text-[11px] font-bold uppercase tracking-[0.16em] ${RING}`}
-              style={{ backgroundColor: ACCENT, color: "#0A0A0A" }}>
+              className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2.5 text-xs font-semibold ${RING}`}
+              style={{ backgroundColor: ACCENT, color: N[950] }}>
               ▶ Jouw video
             </a>
           )}
           <a href={`https://www.youtube.com/results?search_query=${encodeURIComponent(ex.q || ex.name)}`}
             target="_blank" rel="noreferrer"
-            className={`inline-flex items-center gap-2 rounded-lg border border-neutral-700 px-3.5 py-2.5 text-[11px] font-bold uppercase tracking-[0.16em] text-neutral-300 ${RING}`}>
+            className={`inline-flex items-center gap-2 rounded-lg border border-neutral-700 px-3.5 py-2.5 text-xs font-semibold text-neutral-300 ${RING}`}>
             ▶ {ex.video ? "Andere video's" : "Video zoeken"}
           </a>
         </div>
@@ -1702,7 +1713,7 @@ function ExerciseSheet({ entry, logged, firstTime, readOnly, isFocus, onLevel, o
         {!browse && (
           <section className="mt-7 rounded-2xl border border-neutral-800 bg-neutral-900 p-5">
             <div className="flex items-baseline gap-2">
-              <span className="text-[56px] font-bold leading-none tabular-nums tracking-tighter" style={{ color: remaining === 0 ? ACCENT : "#FAFAFA" }}>
+              <span className="text-[56px] font-bold leading-none tabular-nums tracking-tighter" style={{ color: remaining === 0 ? ACCENT : N[50] }}>
                 {remaining}
               </span>
               <span className="text-xs text-neutral-500">te gaan van {goalText(entry)}</span>
@@ -1721,13 +1732,13 @@ function ExerciseSheet({ entry, logged, firstTime, readOnly, isFocus, onLevel, o
                   <div className="mt-5 flex items-center gap-2 border-t border-neutral-800 pt-5">
                     <span className="flex-1 text-[32px] font-bold leading-none tabular-nums tracking-tight text-neutral-200">{mmss(elapsed)}</span>
                     <button onClick={() => setRunning(!running)}
-                      className={`rounded-lg border px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.16em] ${RING}`}
-                      style={{ borderColor: "#333", color: "#FAFAFA" }}>
+                      className={`rounded-lg border px-4 py-2.5 text-xs font-semibold ${RING}`}
+                      style={{ borderColor: "#333", color: N[50] }}>
                       {running ? "Pauze" : elapsed ? "Verder" : "Start"}
                     </button>
                     <button onClick={() => { onAdd(elapsed); setElapsed(0); setRunning(false); }} disabled={elapsed === 0}
-                      className={`rounded-lg px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.16em] disabled:opacity-30 ${RING}`}
-                      style={{ backgroundColor: ACCENT, color: "#0A0A0A" }}>
+                      className={`rounded-lg px-4 py-2.5 text-xs font-semibold disabled:opacity-30 ${RING}`}
+                      style={{ backgroundColor: ACCENT, color: N[950] }}>
                       Log
                     </button>
                   </div>
@@ -1738,8 +1749,8 @@ function ExerciseSheet({ entry, logged, firstTime, readOnly, isFocus, onLevel, o
                   <button onClick={() => onAdd(steps[0])}
                     className={`flex-[2] rounded-xl py-4 text-xl font-bold tabular-nums ${RING}`}
                     style={timed
-                      ? { border: "1px solid #404040", color: "#E5E5E5" }
-                      : { backgroundColor: ACCENT, color: "#0A0A0A" }}>
+                      ? { border: `1px solid ${N[700]}`, color: N[100] }
+                      : { backgroundColor: ACCENT, color: N[950] }}>
                     +{steps[0]}{timed ? "s" : ""}
                   </button>
                   {steps.slice(1).map((s) => (
@@ -1752,7 +1763,7 @@ function ExerciseSheet({ entry, logged, firstTime, readOnly, isFocus, onLevel, o
 
                 {logged > 0 && (
                   <button onClick={() => onAdd(-steps[steps.length - 1])}
-                    className={`mt-3 text-[11px] uppercase tracking-[0.16em] text-neutral-600 ${RING}`}>
+                    className={`mt-3 text-xs text-neutral-600 ${RING}`}>
                     {steps[steps.length - 1]}{timed ? " sec" : ""} terug
                   </button>
                 )}
@@ -1810,7 +1821,7 @@ function FocusSheet({ current, pending, blocked, onChoose, onClose }) {
     <div className="fixed inset-0 z-[60] flex flex-col bg-neutral-950" style={{ fontFamily: FONT }}>
       <div className="flex items-center justify-between border-b border-neutral-800 px-5 py-3">
         <Eyebrow>Hoofdfocus</Eyebrow>
-        <button onClick={onClose} className={`-mr-2 px-2 py-2 text-xs font-bold uppercase tracking-[0.18em] text-neutral-400 ${RING}`}>Sluiten</button>
+        <button onClick={onClose} className={`-mr-2 px-2 py-2 text-xs font-semibold text-neutral-400 ${RING}`}>Sluiten</button>
       </div>
       <div className="mx-auto w-full max-w-md flex-1 overflow-y-auto px-5 pb-10">
         <h2 className="mt-6 text-[30px] font-bold leading-[1.08] tracking-tight">Waar heb je<br />het meeste last van?</h2>
@@ -1834,14 +1845,14 @@ function FocusSheet({ current, pending, blocked, onChoose, onClose }) {
               <li key={r}>
                 <button onClick={() => onChoose(r)}
                   className={`flex w-full items-start gap-3 bg-neutral-900 px-4 py-4 text-left ${RING}`}
-                  style={on ? { backgroundColor: "#0C1824" } : undefined}>
-                  <span className="mt-1.5 h-2.5 w-2.5 shrink-0" style={{ backgroundColor: on ? region.color : "#3D3D3D" }} />
+                  style={on ? { backgroundColor: ACCENT_SOFT } : undefined}>
+                  <span className="mt-1.5 h-2.5 w-2.5 shrink-0" style={{ backgroundColor: on ? region.color : N[700] }} />
                   <span className="min-w-0 flex-1">
                     <span className="block text-[15px] font-bold">{region.label}</span>
                     <span className="mt-0.5 block text-xs leading-relaxed text-neutral-500">{region.hint} · {count} oefeningen</span>
                   </span>
                   {on && (
-                    <span className="shrink-0 text-[9px] font-bold uppercase tracking-[0.16em]" style={{ color: region.color }}>
+                    <span className="shrink-0 text-xs font-semibold" style={{ color: region.color }}>
                       {pending && pending !== current ? "Vanaf morgen" : "Nu"}
                     </span>
                   )}
@@ -1892,11 +1903,11 @@ function TestScreen({ kind, baseline, onSave }) {
                   const on = levels[r] === l;
                   return (
                     <button key={l} onClick={() => setLevels({ ...levels, [r]: l })}
-                      className={`flex-1 rounded-lg border py-2.5 text-[10px] font-bold uppercase tracking-[0.16em] ${RING}`}
+                      className={`flex-1 rounded-lg border py-2.5 text-xs font-semibold ${RING}`}
                       style={{
-                        borderColor: on ? ACCENT : "#2E2E2E",
+                        borderColor: on ? ACCENT : N[800],
                         backgroundColor: on ? ACCENT : "transparent",
-                        color: on ? "#0A0A0A" : "#737373",
+                        color: on ? N[950] : N[500],
                       }}>
                       {LEVEL_LABEL[l]}
                     </button>
@@ -1908,8 +1919,8 @@ function TestScreen({ kind, baseline, onSave }) {
         </div>
 
         <button onClick={() => onSave("baseline", numbers(), { ...levels, flow: levels.hip })}
-          className={`mt-6 w-full rounded-xl py-4 text-xs font-bold uppercase tracking-[0.18em] ${RING}`}
-          style={{ backgroundColor: ACCENT, color: "#0A0A0A" }}>
+          className={`mt-6 w-full rounded-xl py-4 text-xs font-semibold ${RING}`}
+          style={{ backgroundColor: ACCENT, color: N[950] }}>
           Begin aan dag 2
         </button>
         <p className="mt-3 text-xs leading-relaxed text-neutral-600">Dag 1 is de meting. Je eerste sessie is morgen.</p>
@@ -1944,7 +1955,7 @@ function TestScreen({ kind, baseline, onSave }) {
                 value={vals[f.id] ?? ""}
                 onChange={(e) => setVals({ ...vals, [f.id]: e.target.value })}
                 className={`w-16 border-b border-neutral-700 bg-transparent pb-1 text-right text-2xl font-bold tabular-nums text-neutral-50 placeholder-neutral-700 ${RING}`} />
-              <span className="text-[10px] uppercase tracking-widest text-neutral-600">{f.unit}</span>
+              <span className="text-xs text-neutral-600">{f.unit}</span>
             </div>
           </div>
         ))}
@@ -1956,8 +1967,8 @@ function TestScreen({ kind, baseline, onSave }) {
           else onSave("retest", numbers(), null);
         }}
         disabled={!ready}
-        className={`mt-6 w-full rounded-xl py-4 text-xs font-bold uppercase tracking-[0.18em] disabled:bg-transparent disabled:text-neutral-700 ${RING}`}
-        style={ready ? { backgroundColor: ACCENT, color: "#0A0A0A" } : { border: "1px solid #1F1F1F" }}>
+        className={`mt-6 w-full rounded-xl py-4 text-xs font-semibold disabled:bg-transparent disabled:text-neutral-700 ${RING}`}
+        style={ready ? { backgroundColor: ACCENT, color: N[950] } : { border: `1px solid ${N[800]}` }}>
         {ready ? (kind === "baseline" ? "Laat zien waar ik sta" : "Hermeting opslaan") : "Vul alle vijf in"}
       </button>
     </main>
@@ -1992,7 +2003,7 @@ function Moves({ levels, focus, onOpen }) {
             <div className="mb-3 flex items-center gap-2">
               <span className="h-2 w-2" style={{ backgroundColor: REGIONS[r].color }} />
               <Eyebrow>{REGIONS[r].label}</Eyebrow>
-              {r === focus && <span className="text-[9px] font-bold uppercase tracking-[0.16em]" style={{ color: ACCENT }}>Focus</span>}
+              {r === focus && <span className="text-xs font-semibold" style={{ color: ACCENT }}>Focus</span>}
             </div>
             <ul className="space-y-px overflow-hidden rounded-2xl border border-neutral-800">
               {ids.map((id) => {
@@ -2000,12 +2011,12 @@ function Moves({ levels, focus, onOpen }) {
                 return (
                   <li key={id}>
                     <button onClick={() => onOpen(id)} className={`flex w-full items-center gap-3 bg-neutral-900 px-4 py-3.5 text-left active:bg-neutral-800 ${RING}`}>
-                      <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: e.from ? ACCENT : "#525252" }} />
+                      <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: e.from ? ACCENT : N[600] }} />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-[14px] font-bold">{e.name}</span>
                         <span className="block truncate text-xs text-neutral-500">{ROLES[e.role].label} · {e.levels[levels[id] || "standard"].name}</span>
                       </span>
-                      {e.needsBar && <span className="shrink-0 text-[9px] font-bold uppercase tracking-[0.16em] text-neutral-600">Rekstok</span>}
+                      {e.needsBar && <span className="shrink-0 text-xs font-semibold text-neutral-600">Rekstok</span>}
                     </button>
                   </li>
                 );
@@ -2057,7 +2068,7 @@ function ProgressTab({ state, onPick, onFocus, onBar, onReset }) {
       <section className="mt-7">
         <div className="flex items-baseline justify-between">
           <Eyebrow>Per lichaamsdeel</Eyebrow>
-          <button onClick={onFocus} className={`text-[10px] font-bold uppercase tracking-[0.16em] ${RING}`} style={{ color: ACCENT }}>
+          <button onClick={onFocus} className={`text-xs font-semibold ${RING}`} style={{ color: ACCENT }}>
             Focus wisselen
           </button>
         </div>
@@ -2066,10 +2077,10 @@ function ProgressTab({ state, onPick, onFocus, onBar, onReset }) {
             const min = Math.round(perRegion[r] / 60);
             return (
               <div key={r} className="flex items-center gap-3">
-                <span className="w-20 shrink-0 text-[11px]" style={{ color: r === state.focus ? REGIONS[r].color : "#A3A3A3" }}>
+                <span className="w-20 shrink-0 text-[11px]" style={{ color: r === state.focus ? REGIONS[r].color : N[400] }}>
                   {REGIONS[r].short}
                 </span>
-                <div className="h-3 flex-1" style={{ backgroundColor: "#1A1A1A" }}>
+                <div className="h-3 flex-1" style={{ backgroundColor: N[900] }}>
                   <div className="h-full" style={{ width: `${Math.max(1, (perRegion[r] / regionMax) * 100)}%`, backgroundColor: REGIONS[r].color }} />
                 </div>
                 <span className="w-12 shrink-0 text-right text-[11px] tabular-nums text-neutral-500">{min} min</span>
@@ -2118,8 +2129,8 @@ function ProgressTab({ state, onPick, onFocus, onBar, onReset }) {
                       aria-label={`Dag ${day}`}
                       className={`h-7 text-[10px] font-bold tabular-nums ${RING}`}
                       style={{
-                        backgroundColor: entry ? color : "#161616",
-                        color: entry ? "#0A0A0A" : isToday ? ACCENT : "#3D3D3D",
+                        backgroundColor: entry ? color : N[900],
+                        color: entry ? N[950] : isToday ? ACCENT : N[700],
                         boxShadow: isToday ? `inset 0 0 0 1px ${ACCENT}` : undefined,
                       }}>
                       {day}
@@ -2161,7 +2172,7 @@ function ProgressTab({ state, onPick, onFocus, onBar, onReset }) {
                   <span className="shrink-0 tabular-nums">
                     <span className="text-sm text-neutral-500">{a}</span>
                     <span className="mx-2 text-xs text-neutral-700">→</span>
-                    <span className="text-lg font-bold" style={{ color: b == null ? "#3D3D3D" : better ? ACCENT : "#A3A3A3" }}>{b ?? "—"}</span>
+                    <span className="text-lg font-bold" style={{ color: b == null ? N[700] : better ? ACCENT : N[400] }}>{b ?? "—"}</span>
                   </span>
                 </div>
               );
@@ -2182,9 +2193,9 @@ function ProgressTab({ state, onPick, onFocus, onBar, onReset }) {
             <>
               <button onClick={() => onBar(!bar)} aria-pressed={bar}
                 className={`mt-3 flex w-full items-start gap-3 rounded-2xl border border-neutral-800 bg-neutral-900 px-4 py-4 text-left ${RING}`}
-                style={bar ? { backgroundColor: "#0C1824" } : undefined}>
+                style={bar ? { backgroundColor: ACCENT_SOFT } : undefined}>
                 <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center border text-[10px] font-bold leading-none text-neutral-950"
-                  style={{ borderColor: bar ? ACCENT : "#4A4A4A", backgroundColor: bar ? ACCENT : "transparent" }}>
+                  style={{ borderColor: bar ? ACCENT : N[700], backgroundColor: bar ? ACCENT : "transparent" }}>
                   {bar ? "\u2713" : ""}
                 </span>
                 <span className="min-w-0">
@@ -2204,7 +2215,7 @@ function ProgressTab({ state, onPick, onFocus, onBar, onReset }) {
         })()}
       </section>
 
-      <button onClick={onReset} className={`mt-10 w-full border border-neutral-800 py-3.5 text-[10px] font-bold uppercase tracking-[0.18em] text-neutral-600 ${RING}`}>
+      <button onClick={onReset} className={`mt-10 w-full border border-neutral-800 py-3.5 text-xs font-semibold text-neutral-600 ${RING}`}>
         Acht weken opnieuw beginnen
       </button>
       <p className="mt-2.5 text-center text-[11px] text-neutral-700">Je niveaus en je focus blijven staan, dus een tweede ronde pakt op waar je gebleven was.</p>
@@ -2218,7 +2229,7 @@ function Review({ entry, onClose }) {
     <div className="fixed inset-0 z-50 flex flex-col bg-neutral-950" style={{ fontFamily: FONT }}>
       <div className="flex items-center justify-between border-b border-neutral-800 px-5 py-3">
         <Eyebrow>Dag {entry.day} · {entry.date}</Eyebrow>
-        <button onClick={onClose} className={`-mr-2 px-2 py-2 text-xs font-bold uppercase tracking-[0.18em] text-neutral-400 ${RING}`}>Sluiten</button>
+        <button onClick={onClose} className={`-mr-2 px-2 py-2 text-xs font-semibold text-neutral-400 ${RING}`}>Sluiten</button>
       </div>
       <div className="mx-auto w-full max-w-md flex-1 overflow-y-auto px-5 py-6">
         <h2 className="flex items-center gap-2.5 text-[30px] font-bold leading-none tracking-tight">
@@ -2263,12 +2274,12 @@ function GapModal({ missed, onChoose }) {
         <Eyebrow>{missed} {missed === 1 ? "dag" : "dagen"} gemist</Eyebrow>
         <h3 className="mt-2 text-xl font-bold tracking-tight">Waar wil je verder?</h3>
         <div className="mt-5 space-y-2">
-          <button onClick={() => onChoose("catch")} className={`w-full rounded-xl p-4 text-left ${RING}`} style={{ backgroundColor: ACCENT, color: "#0A0A0A" }}>
-            <div className="text-[11px] font-bold uppercase tracking-[0.18em]">Verder waar ik was</div>
+          <button onClick={() => onChoose("catch")} className={`w-full rounded-xl p-4 text-left ${RING}`} style={{ backgroundColor: ACCENT, color: N[950] }}>
+            <div className="text-xs font-semibold">Verder waar ik was</div>
             <div className="mt-1 text-[13px] leading-relaxed">Gewoon de volgende sessie op volgorde. Er wordt niets overgeslagen.</div>
           </button>
           <button onClick={() => onChoose("skip")} disabled={tooFar} className={`w-full rounded-xl border border-neutral-700 p-4 text-left disabled:opacity-40 ${RING}`}>
-            <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-neutral-200">Doorspoelen naar vandaag</div>
+            <div className="text-xs font-semibold text-neutral-200">Doorspoelen naar vandaag</div>
             <div className="mt-1 text-[13px] leading-relaxed text-neutral-400">
               {tooFar
                 ? "Niet beschikbaar na meer dan zeven gemiste dagen — dan sla je te veel over."
@@ -2281,25 +2292,18 @@ function GapModal({ missed, onChoose }) {
   );
 }
 
-function Nav({ tab, setTab, onExit }) {
+function Nav({ tab, setTab }) {
   const items = [["today", "Vandaag"], ["moves", "Oefening"], ["progress", "Voortgang"]];
   return (
     <nav className="fixed bottom-0 left-1/2 w-full max-w-md -translate-x-1/2 border-t border-neutral-800 bg-neutral-950">
       <div className="flex">
         {items.map(([k, label]) => (
           <button key={k} onClick={() => setTab(k)} aria-current={tab === k ? "page" : undefined}
-            className={`flex-1 py-4 text-[10px] font-bold uppercase tracking-[0.16em] ${RING}`}
-            style={{ color: tab === k ? ACCENT : "#525252" }}>
+            className={`flex-1 py-4 text-xs font-semibold ${RING}`}
+            style={{ color: tab === k ? N[50] : N[500], boxShadow: tab === k ? `inset 0 2px 0 ${ACCENT}` : undefined }}>
             {label}
           </button>
         ))}
-        {onExit && (
-          <button onClick={onExit}
-            className={`flex-1 border-l border-neutral-800 py-4 text-[10px] font-bold uppercase tracking-[0.16em] ${RING}`}
-            style={{ color: "#525252" }}>
-            ← Plan
-          </button>
-        )}
       </div>
     </nav>
   );
@@ -2307,29 +2311,23 @@ function Nav({ tab, setTab, onExit }) {
 
 /* ---------- Onboarding ---------- */
 
-function Onboarding({ onDone, onExit }) {
+function Onboarding({ onDone }) {
   const [step, setStep] = useState(0);
   const [focus, setFocus] = useState("hip");
 
   return (
     <div className="min-h-screen bg-neutral-950 text-neutral-50" style={{ fontFamily: FONT }}>
       <div className="mx-auto flex min-h-screen max-w-md flex-col px-5 pb-7 pt-8">
-        {onExit && (
-          <button onClick={onExit}
-            className={`mb-5 flex min-h-[44px] shrink-0 items-center self-start rounded-lg border border-neutral-700 px-3.5 text-[10px] font-bold uppercase tracking-[0.16em] text-neutral-300 active:bg-neutral-800 ${RING}`}>
-            ← Plan
-          </button>
-        )}
         <div className="flex gap-1.5">
           {[0, 1].map((i) => (
-            <div key={i} className="h-px flex-1" style={{ backgroundColor: i <= step ? ACCENT : "#262626" }} />
+            <div key={i} className="h-px flex-1" style={{ backgroundColor: i <= step ? ACCENT : N[800] }} />
           ))}
         </div>
 
         <div className="flex-1 pt-12">
           {step === 0 && (
             <div>
-              <div className="text-[11px] font-bold uppercase tracking-[0.3em]" style={{ color: ACCENT }}>Mobiliteit</div>
+              <div className="text-xs font-semibold" style={{ color: ACCENT }}>Mobiliteit</div>
               <h1 className="mt-5 text-[38px] font-bold leading-[1.02] tracking-tight">
                 Acht weken.<br />Eén korte sessie<br />per dag.
               </h1>
@@ -2354,9 +2352,9 @@ function Onboarding({ onDone, onExit }) {
                     <li key={r}>
                       <button onClick={() => setFocus(r)} aria-pressed={on}
                         className={`flex w-full items-start gap-3 bg-neutral-900 px-4 py-4 text-left ${RING}`}
-                        style={on ? { backgroundColor: "#0C1824" } : undefined}>
+                        style={on ? { backgroundColor: ACCENT_SOFT } : undefined}>
                         <span className="mt-1 flex h-4 w-4 shrink-0 items-center justify-center border text-[10px] font-bold leading-none text-neutral-950"
-                          style={{ borderColor: on ? ACCENT : "#4A4A4A", backgroundColor: on ? ACCENT : "transparent" }}>
+                          style={{ borderColor: on ? ACCENT : N[700], backgroundColor: on ? ACCENT : "transparent" }}>
                           {on ? "✓" : ""}
                         </span>
                         <span>
@@ -2377,11 +2375,11 @@ function Onboarding({ onDone, onExit }) {
 
         <div className="flex gap-2 pt-8">
           {step > 0 && (
-            <button onClick={() => setStep(0)} className={`px-5 py-4 text-[11px] font-bold uppercase tracking-[0.18em] text-neutral-500 ${RING}`}>Terug</button>
+            <button onClick={() => setStep(0)} className={`px-5 py-4 text-xs font-semibold text-neutral-500 ${RING}`}>Terug</button>
           )}
           <button onClick={() => (step === 1 ? onDone(focus) : setStep(1))}
-            className={`flex-1 rounded-xl py-4 text-xs font-bold uppercase tracking-[0.18em] ${RING}`}
-            style={{ backgroundColor: ACCENT, color: "#0A0A0A" }}>
+            className={`flex-1 rounded-xl py-4 text-xs font-semibold ${RING}`}
+            style={{ backgroundColor: ACCENT, color: N[950] }}>
             {step === 1 ? "Naar de nulmeting" : "Verder"}
           </button>
         </div>

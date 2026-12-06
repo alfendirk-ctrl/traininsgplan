@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useCallback } from "react";
+import { ACCENT, ACCENT_SOFT, NEUTRAL as N, CAT, C as TOK, font } from "./tokens.js";
+const ACCENT_MID = TOK.accentMid;
 import { APP_STATE_EVENT } from "./RepsTab.jsx";
 
 /* ============================================================
@@ -13,7 +15,6 @@ import { APP_STATE_EVENT } from "./RepsTab.jsx";
 export const SKILLS_STORAGE_KEY = "dailyskills:v1";
 const KEY = SKILLS_STORAGE_KEY;
 const TOTAL_WEEKS = 10;
-const ACCENT = "#8BD17C";
 
 const storage = {
   async get(k) { const v = localStorage.getItem(k); return v == null ? null : { value: v }; },
@@ -33,7 +34,7 @@ const SESSIONS = [
 
 const KINDS = {
   zwaar: { label: "Zwaar", color: ACCENT,    note: "Skills op je grens, en de pees-variant van de basisoefeningen." },
-  licht: { label: "Licht", color: "#5AA9E6", note: "Skills met makkelijkere varianten, en de basisoefeningen in normaal tempo." },
+  licht: { label: "Licht", color: CAT.slate, note: "Skills met makkelijkere varianten, en de basisoefeningen in normaal tempo." },
 };
 
 /* Oudere opslag hield de vinkjes per weekdag bij (ma…zo, met losse
@@ -183,7 +184,7 @@ const latestDate = (done) =>
    App
    ============================================================ */
 
-export default function SkillsTab({ onExit, onPersist }) {
+export default function SkillsTab({ onPersist }) {
   const [state, setState] = useState(null);
   const [tab, setTab] = useState("week");
   const [saveError, setSaveError] = useState(false);
@@ -230,7 +231,7 @@ export default function SkillsTab({ onExit, onPersist }) {
 
   if (!state) return <Splash />;
   if (!state.started) {
-    return <Intro onExit={onExit} onStart={() => save({ ...state, started: true, startedAt: iso(), week: 1 })} />;
+    return <Intro onStart={() => save({ ...state, started: true, startedAt: iso(), week: 1 })} />;
   }
 
   const today = iso();
@@ -277,7 +278,7 @@ export default function SkillsTab({ onExit, onPersist }) {
   return (
     <div className="min-h-screen bg-neutral-950 text-neutral-50" style={{ fontFamily: FONT }}>
       <div className="mx-auto max-w-md pb-28">
-        <Header week={week} finished={state.finished} onExit={onExit} />
+        <Header week={week} finished={state.finished} />
 
         {saveError && (
           <p className="mx-5 mb-4 border-l-2 border-neutral-700 pl-3 text-xs leading-relaxed text-neutral-400">
@@ -294,48 +295,34 @@ export default function SkillsTab({ onExit, onPersist }) {
         {tab === "progress" && <Progress state={state} />}
       </div>
 
-      <Nav tab={tab} setTab={setTab} onExit={onExit} />
+      <Nav tab={tab} setTab={setTab} />
     </div>
   );
 }
 
 /* ---------- Kleine onderdelen ---------- */
 
-const FONT = '"Helvetica Neue", Helvetica, Arial, sans-serif';
+const FONT = font;
 const RING = "focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-50 focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-950";
 
 function Splash() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-neutral-950" style={{ fontFamily: FONT }}>
-      <div className="text-[11px] font-bold uppercase tracking-[0.35em] text-neutral-700">Skills</div>
+      <div className="text-xs font-semibold text-neutral-700">Skills</div>
     </div>
   );
 }
 
 function Eyebrow({ children, className = "" }) {
-  return <div className={`text-[10px] font-bold uppercase tracking-[0.22em] text-neutral-500 ${className}`}>{children}</div>;
+  return <div className={`text-xs font-semibold text-neutral-500 ${className}`}>{children}</div>;
 }
 
-function BackButton({ onExit }) {
-  if (!onExit) return null;
-  return (
-    <button onClick={onExit}
-      className={`flex min-h-[44px] shrink-0 items-center rounded-lg border border-neutral-700 px-3.5 text-[10px] font-bold uppercase tracking-[0.16em] text-neutral-300 active:bg-neutral-800 ${RING}`}>
-      ← Plan
-    </button>
-  );
-}
 
-function Header({ week, finished, onExit }) {
+function Header({ week, finished }) {
   return (
-    <header className="flex items-center justify-between gap-3 px-5 pb-6 pt-7">
-      <div className="flex min-w-0 items-center gap-3">
-        {/* Altijd bereikbare uitgang bovenaan; onderaan zit de home-indicator in de weg. */}
-        <BackButton onExit={onExit} />
-        <div className="truncate text-[11px] font-bold uppercase tracking-[0.3em]">Skills</div>
-      </div>
-      <div className="shrink-0 text-[10px] font-bold uppercase tracking-[0.18em] text-neutral-500">
-        {finished ? "Klaar" : <>Week <span className="tabular-nums" style={{ color: ACCENT }}>{week}</span> van {TOTAL_WEEKS}</>}
+    <header className="flex items-center justify-between gap-3 px-5 pb-5 pt-5">
+      <div className="truncate text-xs font-semibold text-neutral-500">
+        {finished ? "Klaar" : <>Week <span className="tabular-nums text-neutral-50">{week}</span> van {TOTAL_WEEKS}</>}
       </div>
     </header>
   );
@@ -350,7 +337,7 @@ function WeekBar({ week, finished }) {
         return (
           <div key={w} className="h-1 flex-1"
             style={{
-              backgroundColor: past ? ACCENT : w === week ? "#3A4A36" : "#262626",
+              backgroundColor: past ? ACCENT : w === week ? ACCENT_MID : N[800],
               marginLeft: w === 7 ? 6 : 0,
             }} />
         );
@@ -362,7 +349,7 @@ function WeekBar({ week, finished }) {
 function Check({ on, color = ACCENT }) {
   return (
     <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded border text-[11px] font-bold leading-none text-neutral-950"
-      style={{ borderColor: on ? color : "#4A4A4A", backgroundColor: on ? color : "transparent" }}>
+      style={{ borderColor: on ? color : N[700], backgroundColor: on ? color : "transparent" }}>
       {on ? "✓" : ""}
     </span>
   );
@@ -400,13 +387,12 @@ function Note({ children }) {
 
 /* ---------- Intro ---------- */
 
-function Intro({ onStart, onExit }) {
+function Intro({ onStart }) {
   return (
     <div className="min-h-screen bg-neutral-950 text-neutral-50" style={{ fontFamily: FONT }}>
       <div className="mx-auto flex min-h-screen max-w-md flex-col px-5 pb-7 pt-8">
-        <div className="mb-5 self-start"><BackButton onExit={onExit} /></div>
         <div className="flex-1 pt-8">
-          <div className="text-[11px] font-bold uppercase tracking-[0.3em]" style={{ color: ACCENT }}>Skill calisthenics</div>
+          <div className="text-xs font-semibold" style={{ color: ACCENT }}>Skill calisthenics</div>
           <h1 className="mt-5 text-[38px] font-bold leading-[1.02] tracking-tight">
             Tien weken.<br />Eerst je pezen,<br />dan de skills.
           </h1>
@@ -417,8 +403,8 @@ function Intro({ onStart, onExit }) {
           </div>
         </div>
         <button onClick={onStart}
-          className={`mt-8 w-full rounded-xl py-4 text-xs font-bold uppercase tracking-[0.18em] ${RING}`}
-          style={{ backgroundColor: ACCENT, color: "#0A0A0A" }}>
+          className={`mt-8 w-full rounded-xl py-4 text-xs font-semibold ${RING}`}
+          style={{ backgroundColor: ACCENT, color: N[950] }}>
           Begin bij week 1
         </button>
       </div>
@@ -459,7 +445,7 @@ function ThisWeek({ state, onToggle, onSaveTest, onAdvance, onRepeat }) {
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-2">
                       <span className="text-[15px] font-bold leading-tight">{label}</span>
-                      {isNext && <span className="text-[9px] font-bold uppercase tracking-[0.16em]" style={{ color: ACCENT }}>Volgende</span>}
+                      {isNext && <span className="text-xs font-semibold" style={{ color: ACCENT }}>Volgende</span>}
                     </span>
                     <span className="mt-0.5 block text-xs text-neutral-500">
                       {k.label}{doneOn ? ` · gedaan ${shortDate(doneOn)}` : ""}
@@ -516,7 +502,7 @@ function Session({ kind, week, tests }) {
         <ul className="space-y-3">
           {parts.map(([id, label]) => (
             <li key={id}>
-              <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-neutral-500">{label}</div>
+              <div className="text-xs font-semibold text-neutral-500">{label}</div>
               <div className="mt-0.5 text-[13px] leading-relaxed text-neutral-300">{b[id]}</div>
             </li>
           ))}
@@ -559,7 +545,7 @@ function TestCard({ week, saved, onSave }) {
             {skills.filter((s) => saved.skills?.[s.id]).length} van {skills.length} skills ✅.
           </p>
           <button onClick={() => setEditing(true)}
-            className={`mt-4 rounded-lg border border-neutral-700 px-3.5 py-2.5 text-[11px] font-bold uppercase tracking-[0.16em] text-neutral-300 ${RING}`}>
+            className={`mt-4 rounded-lg border border-neutral-700 px-3.5 py-2.5 text-xs font-semibold text-neutral-300 ${RING}`}>
             Aanpassen
           </button>
         </>
@@ -591,8 +577,8 @@ function TestCard({ week, saved, onSave }) {
           </ul>
           <button disabled={!ready}
             onClick={() => { onSave({ pullups: Number(pullups), skills: checked }); setEditing(false); }}
-            className={`mt-4 w-full rounded-xl py-3.5 text-xs font-bold uppercase tracking-[0.18em] disabled:bg-transparent disabled:text-neutral-700 ${RING}`}
-            style={ready ? { backgroundColor: ACCENT, color: "#0A0A0A" } : { border: "1px solid #2A2A2A" }}>
+            className={`mt-4 w-full rounded-xl py-3.5 text-xs font-semibold disabled:bg-transparent disabled:text-neutral-700 ${RING}`}
+            style={ready ? { backgroundColor: ACCENT, color: N[950] } : { border: `1px solid ${N[800]}` }}>
             {ready ? "Test opslaan" : "Vul je pull-ups in"}
           </button>
         </>
@@ -641,14 +627,14 @@ function Advance({ state, onAdvance, onRepeat }) {
       )}
 
       <button onClick={onAdvance} disabled={needsTest}
-        className={`mt-5 w-full rounded-xl py-4 text-xs font-bold uppercase tracking-[0.18em] disabled:cursor-not-allowed disabled:bg-transparent disabled:text-neutral-700 ${RING}`}
-        style={needsTest ? { border: "1px solid #1F1F1F" } : allTicked ? { backgroundColor: ACCENT, color: "#0A0A0A" } : { backgroundColor: "#1F1F1F", color: "#FAFAFA" }}>
+        className={`mt-5 w-full rounded-xl py-4 text-xs font-semibold disabled:cursor-not-allowed disabled:bg-transparent disabled:text-neutral-700 ${RING}`}
+        style={needsTest ? { border: `1px solid ${N[800]}` } : allTicked ? { backgroundColor: ACCENT, color: N[950] } : { backgroundColor: N[800], color: N[50] }}>
         {needsTest ? "Doe eerst de test hierboven" : last ? (allTicked ? "Schema afronden" : "Toch afronden") : allTicked ? `Naar week ${next}` : `Toch naar week ${next}`}
       </button>
 
       {!confirmRepeat ? (
         <button onClick={() => setConfirmRepeat(true)}
-          className={`mt-2 w-full rounded-xl border border-neutral-800 py-3.5 text-[11px] font-bold uppercase tracking-[0.16em] text-neutral-400 ${RING}`}>
+          className={`mt-2 w-full rounded-xl border border-neutral-800 py-3.5 text-xs font-semibold text-neutral-400 ${RING}`}>
           Week {week} herhalen
         </button>
       ) : (
@@ -658,12 +644,12 @@ function Advance({ state, onAdvance, onRepeat }) {
           </p>
           <div className="mt-3 flex gap-2">
             <button onClick={() => { setConfirmRepeat(false); onRepeat(); }}
-              className={`flex-1 rounded-lg py-3 text-[11px] font-bold uppercase tracking-[0.16em] ${RING}`}
-              style={{ backgroundColor: "#1F1F1F", color: "#FAFAFA" }}>
+              className={`flex-1 rounded-lg py-3 text-xs font-semibold ${RING}`}
+              style={{ backgroundColor: N[800], color: N[50] }}>
               Herhalen
             </button>
             <button onClick={() => setConfirmRepeat(false)}
-              className={`flex-1 rounded-lg border border-neutral-700 py-3 text-[11px] font-bold uppercase tracking-[0.16em] text-neutral-400 ${RING}`}>
+              className={`flex-1 rounded-lg border border-neutral-700 py-3 text-xs font-semibold text-neutral-400 ${RING}`}>
               Annuleren
             </button>
           </div>
@@ -686,13 +672,13 @@ function Finished({ state, onProgress, onRestart }) {
         Je tests van week 6 en 10 staan naast elkaar in Voortgang.
       </p>
       <button onClick={onProgress}
-        className={`mt-6 w-full rounded-xl py-4 text-xs font-bold uppercase tracking-[0.18em] ${RING}`}
-        style={{ backgroundColor: ACCENT, color: "#0A0A0A" }}>
+        className={`mt-6 w-full rounded-xl py-4 text-xs font-semibold ${RING}`}
+        style={{ backgroundColor: ACCENT, color: N[950] }}>
         Bekijk je voortgang
       </button>
       {!confirm ? (
         <button onClick={() => setConfirm(true)}
-          className={`mt-2 w-full rounded-xl border border-neutral-800 py-3.5 text-[11px] font-bold uppercase tracking-[0.16em] text-neutral-400 ${RING}`}>
+          className={`mt-2 w-full rounded-xl border border-neutral-800 py-3.5 text-xs font-semibold text-neutral-400 ${RING}`}>
           Nieuwe ronde beginnen
         </button>
       ) : (
@@ -702,12 +688,12 @@ function Finished({ state, onProgress, onRestart }) {
           </p>
           <div className="mt-3 flex gap-2">
             <button onClick={onRestart}
-              className={`flex-1 rounded-lg py-3 text-[11px] font-bold uppercase tracking-[0.16em] ${RING}`}
-              style={{ backgroundColor: ACCENT, color: "#0A0A0A" }}>
+              className={`flex-1 rounded-lg py-3 text-xs font-semibold ${RING}`}
+              style={{ backgroundColor: ACCENT, color: N[950] }}>
               Begin bij week 1
             </button>
             <button onClick={() => setConfirm(false)}
-              className={`flex-1 rounded-lg border border-neutral-700 py-3 text-[11px] font-bold uppercase tracking-[0.16em] text-neutral-400 ${RING}`}>
+              className={`flex-1 rounded-lg border border-neutral-700 py-3 text-xs font-semibold text-neutral-400 ${RING}`}>
               Annuleren
             </button>
           </div>
@@ -751,15 +737,15 @@ function Schema({ current }) {
       <Section title="Basisoefeningen" className="mt-7">
         <div className="space-y-3">
           <div>
-            <div className="text-[11px] font-bold uppercase tracking-[0.14em]" style={{ color: KINDS.zwaar.color }}>Zware sessie</div>
+            <div className="text-xs font-semibold" style={{ color: KINDS.zwaar.color }}>Zware sessie</div>
             <p className="mt-0.5 text-[13px] leading-relaxed text-neutral-300">{BASE_HEAVY}</p>
           </div>
           <div>
-            <div className="text-[11px] font-bold uppercase tracking-[0.14em]" style={{ color: KINDS.licht.color }}>Lichte sessie</div>
+            <div className="text-xs font-semibold" style={{ color: KINDS.licht.color }}>Lichte sessie</div>
             <p className="mt-0.5 text-[13px] leading-relaxed text-neutral-300">{BASE_LIGHT}</p>
           </div>
           <div>
-            <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-neutral-500">Warming-up · 5–10 min</div>
+            <div className="text-xs font-semibold text-neutral-500">Warming-up · 5–10 min</div>
             <div className="mt-1"><Bullets items={WARMUP} /></div>
           </div>
         </div>
@@ -772,17 +758,17 @@ function Schema({ current }) {
             return (
               <React.Fragment key={b.weeks[0]}>
                 {b.weeks[0] === 7 && (
-                  <div className="py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-neutral-600">Vanaf hier: zwaardere stappen</div>
+                  <div className="py-1 text-xs font-semibold text-neutral-600">Vanaf hier: zwaardere stappen</div>
                 )}
-                <div className="rounded-2xl border bg-neutral-900 p-4" style={{ borderColor: isNow ? ACCENT : "#262626" }}>
+                <div className="rounded-2xl border bg-neutral-900 p-4" style={{ borderColor: isNow ? ACCENT : N[800] }}>
                   <div className="flex items-baseline justify-between">
                     <span className="text-[15px] font-bold">Week {b.weeks[0]}–{b.weeks[1]}</span>
-                    {isNow && <span className="text-[9px] font-bold uppercase tracking-[0.16em]" style={{ color: ACCENT }}>Nu · week {current}</span>}
+                    {isNow && <span className="text-xs font-semibold" style={{ color: ACCENT }}>Nu · week {current}</span>}
                   </div>
                   <ul className="mt-3 space-y-2.5">
                     {[["balans", "Balans"], ...PARTS].filter(([id]) => b[id]).map(([id, label]) => (
                       <li key={id}>
-                        <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-neutral-500">{label}</div>
+                        <div className="text-xs font-semibold text-neutral-500">{label}</div>
                         <div className="mt-0.5 text-[13px] leading-relaxed text-neutral-300">{b[id]}</div>
                       </li>
                     ))}
@@ -862,7 +848,7 @@ function Progress({ state }) {
           <p className="text-[13px] leading-relaxed text-neutral-500">De eerste test is aan het eind van week 6. Daarna staat hij hier.</p>
         ) : (
           <div className="overflow-hidden rounded-2xl border border-neutral-800">
-            <div className="grid grid-cols-[1fr_64px_64px] gap-2 bg-neutral-900 px-4 py-2.5 text-[10px] font-bold uppercase tracking-[0.14em] text-neutral-500">
+            <div className="grid grid-cols-[1fr_64px_64px] gap-2 bg-neutral-900 px-4 py-2.5 text-xs font-semibold text-neutral-500">
               <span />
               <span className="text-right">Week 6</span>
               <span className="text-right">Week 10</span>
@@ -918,25 +904,18 @@ function Progress({ state }) {
 
 /* ---------- Navigatie ---------- */
 
-function Nav({ tab, setTab, onExit }) {
+function Nav({ tab, setTab }) {
   const items = [["week", "Deze week"], ["schema", "Schema"], ["progress", "Voortgang"]];
   return (
     <nav className="fixed bottom-0 left-1/2 w-full max-w-md -translate-x-1/2 border-t border-neutral-800 bg-neutral-950">
       <div className="flex">
         {items.map(([k, label]) => (
           <button key={k} onClick={() => setTab(k)} aria-current={tab === k ? "page" : undefined}
-            className={`flex-1 py-4 text-[10px] font-bold uppercase tracking-[0.16em] ${RING}`}
-            style={{ color: tab === k ? ACCENT : "#525252" }}>
+            className={`flex-1 py-4 text-xs font-semibold ${RING}`}
+            style={{ color: tab === k ? N[50] : N[500], boxShadow: tab === k ? `inset 0 2px 0 ${ACCENT}` : undefined }}>
             {label}
           </button>
         ))}
-        {onExit && (
-          <button onClick={onExit}
-            className={`flex-1 border-l border-neutral-800 py-4 text-[10px] font-bold uppercase tracking-[0.16em] ${RING}`}
-            style={{ color: "#525252" }}>
-            ← Plan
-          </button>
-        )}
       </div>
     </nav>
   );
