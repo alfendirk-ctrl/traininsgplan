@@ -268,12 +268,13 @@ const Btn = ({onClick,children,variant="primary",full=false,size="md"}) => {
   const pad = size==="sm"?"7px 12px":size==="lg"?"13px 20px":"10px 16px";
   const fs  = size==="sm"?12:size==="lg"?15:13;
   const styles = {
-    primary:  {background:C.purple,color:"#0A0A0A",border:"none"},
+    primary:  {background:C.accent,color:C.onAccent,border:"none"},
     ghost:    {background:"transparent",color:C.textSub,border:`1px solid ${C.border}`},
-    amber:    {background:C.amberLight,color:C.amber,border:"none"},
-    purple:   {background:C.purpleLight,color:C.purple,border:"none"},
+    // amber/purple/green zijn oude namen; alles naast primary is neutraal.
+    amber:    {background:C.surfaceAlt,color:C.textSub,border:`1px solid ${C.border}`},
+    purple:   {background:C.surfaceAlt,color:C.textSub,border:`1px solid ${C.border}`},
     subtle:   {background:C.surfaceAlt,color:C.textSub,border:`1px solid ${C.border}`},
-    green:    {background:C.greenLight,color:C.green,border:"none"},
+    green:    {background:C.surfaceAlt,color:C.textSub,border:`1px solid ${C.border}`},
   };
   return (
     <button onClick={onClick} style={{
@@ -291,8 +292,8 @@ function DbModal({db,onSelect,onClose,filterSection}) {
   const [query,setQuery] = useState("");
   const filteredDb = filterSection ? {[filterSection]:db[filterSection]} : db;
   const sections = [
-    {key:"mobiliteit",label:"Mobiliteit",color:C.amber,icon:"🤸"},
-    {key:"gym",label:"Gym",color:C.purple,icon:"🏋️"},
+    {key:"mobiliteit",label:"Mobiliteit",color:C.textSub},
+    {key:"gym",label:"Gym",color:C.accent},
   ].filter(s => filteredDb[s.key] !== undefined && (filteredDb[s.key]||[]).length >= 0);
 
   const allEx = sections.flatMap(s=>(filteredDb[s.key]||[]).flatMap(p=>(p.exercises||[]).map(e=>({...e,sectionColor:s.color,sectionLabel:s.label,partName:p.name}))));
@@ -314,8 +315,8 @@ function DbModal({db,onSelect,onClose,filterSection}) {
           ) : (
             sections.map(s=>(
               <div key={s.key} style={{marginBottom:20}}>
-                <div style={{fontSize:12,fontWeight:700,color:s.color,textTransform:"uppercase",letterSpacing:0.5,marginBottom:8,display:"flex",alignItems:"center",gap:5}}>
-                  {s.icon} {s.label}
+                <div style={{fontSize:12,fontWeight:700,color:s.color,marginBottom:8,display:"flex",alignItems:"center",gap:5}}>
+                  {s.label}
                 </div>
                 {(filteredDb[s.key]||[]).map(part=>(
                   <div key={part.id} style={{marginBottom:12}}>
@@ -339,7 +340,7 @@ function ExItem({ex,onSelect}) {
       background:"none",border:`1px solid ${C.border}`,borderRadius:10,marginBottom:6,
       cursor:"pointer",fontFamily:font,textAlign:"left",
     }}>
-      <div style={{width:7,height:7,borderRadius:"50%",background:ex.sectionColor||C.purple,flexShrink:0}} />
+      <div style={{width:7,height:7,borderRadius:"50%",background:ex.sectionColor||C.accent,flexShrink:0}} />
       <div style={{flex:1,minWidth:0}}>
         <div style={{fontSize:14,fontWeight:500,color:C.text}}>{ex.name}</div>
         {ex.partName&&<div style={{fontSize:12,color:C.textMuted,marginTop:1}}>{ex.partName}</div>}
@@ -362,7 +363,7 @@ function Sheet({title,accent,onClose,children,zIndex=Z_SHEET,headerExtra}) {
     }}>
       <div onClick={e=>e.stopPropagation()} style={{
         background:C.surface, width:"100%", maxWidth:560, maxHeight:"85vh",
-        borderRadius:16, display:"flex", flexDirection:"column",
+        borderRadius:10, display:"flex", flexDirection:"column",
         boxShadow:C.shadowLg, overflow:"hidden",
       }}>
         <div style={{padding:"14px 16px",borderBottom:`1px solid ${C.border}`,flexShrink:0}}>
@@ -402,7 +403,7 @@ function VideoLink({url,title}) {
       <span style={{flex:1,minWidth:0}}>
         <span style={{display:"block",fontSize:13,fontWeight:600,color:C.text,
           overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{title||"Video"}</span>
-        <span style={{display:"block",fontSize:11,color:C.green,marginTop:2,fontWeight:500}}>↗ Open op YouTube</span>
+        <span style={{display:"block",fontSize:11,color:C.accent,marginTop:2,fontWeight:500}}>↗ Open op YouTube</span>
       </span>
     </a>
   );
@@ -459,7 +460,7 @@ function SyncModal({syncKey,onSwitch,onClose}) {
         </div>
 
         {!supEnabled&&(
-          <div style={{background:C.amberLight,border:`1px solid ${C.amber}`,borderRadius:10,padding:"10px 14px",marginBottom:16,fontSize:13,color:C.amber}}>
+          <div style={{background:C.surfaceAlt,border:`1px solid ${C.textSub}`,borderRadius:10,padding:"10px 14px",marginBottom:16,fontSize:13,color:C.textSub}}>
             Supabase is niet geconfigureerd — sync werkt niet. Zie de setup-instructies.
           </div>
         )}
@@ -475,15 +476,15 @@ function SyncModal({syncKey,onSwitch,onClose}) {
 
         {/* Current key */}
         <div style={{marginBottom:20}}>
-          <div style={{fontSize:12,fontWeight:600,color:C.textMuted,textTransform:"uppercase",letterSpacing:0.5,marginBottom:6}}>Jouw sync code (kopieer dit)</div>
+          <div style={{fontSize:12,fontWeight:600,color:C.textMuted,marginBottom:6}}>Jouw sync code (kopieer dit)</div>
           <div style={{display:"flex",gap:8,alignItems:"center"}}>
             <div style={{
               flex:1,fontFamily:mono,fontSize:13,color:C.text,
               background:C.surface,border:`1px solid ${C.border}`,
-              borderRadius:8,padding:"10px 12px",wordBreak:"break-all",letterSpacing:0.5,
+              borderRadius:8,padding:"10px 12px",wordBreak:"break-all",
             }}>{syncKey}</div>
             <button onClick={copy} style={{
-              background:copied?C.greenLight:C.purpleLight,color:copied?C.green:C.purple,
+              background:copied?C.accentSoft:C.accentSoft,color:copied?C.accent:C.accent,
               border:"none",borderRadius:8,padding:"10px 14px",fontFamily:font,
               fontSize:13,fontWeight:600,cursor:"pointer",flexShrink:0,transition:"all .2s",
             }}>{copied?"✓ Gekopieerd":"Kopieer"}</button>
@@ -492,12 +493,12 @@ function SyncModal({syncKey,onSwitch,onClose}) {
 
         {/* Switch key */}
         <div>
-          <div style={{fontSize:12,fontWeight:600,color:C.textMuted,textTransform:"uppercase",letterSpacing:0.5,marginBottom:6}}>Code van ander apparaat invoeren</div>
+          <div style={{fontSize:12,fontWeight:600,color:C.textMuted,marginBottom:6}}>Code van ander apparaat invoeren</div>
           <input value={input} onChange={e=>{setInput(e.target.value);setPhase("idle");}}
             placeholder="Plak hier de sync code van het andere apparaat"
             style={inp({fontSize:13,marginBottom:8})} />
           {phase==="error"&&<div style={{fontSize:12,color:C.red,marginBottom:8}}>Code niet gevonden. Controleer of je de juiste code hebt ingevoerd.</div>}
-          {phase==="confirm"&&<div style={{fontSize:12,color:C.amber,marginBottom:8}}>Je huidige data op dit apparaat wordt vervangen. Klik nogmaals om te bevestigen.</div>}
+          {phase==="confirm"&&<div style={{fontSize:12,color:C.textSub,marginBottom:8}}>Je huidige data op dit apparaat wordt vervangen. Klik nogmaals om te bevestigen.</div>}
           <Btn
             onClick={handleSwitch}
             variant={phase==="confirm"?"amber":input.trim()&&input.trim()!==syncKey?"primary":"subtle"}
@@ -534,9 +535,9 @@ function ExRow({ex,onUpdate,onDelete,db,onSaveToDb,setsPlaceholder="3×5",setsEd
           <button onClick={()=>setShowSets(p=>!p)} style={{
             flexShrink:0,minWidth:52,height:36,padding:"0 9px",borderRadius:8,cursor:"pointer",
             fontFamily:mono,fontSize:13,fontWeight:ex.sets?700:400,whiteSpace:"nowrap",
-            border:`1px solid ${showSets?C.purple:(ex.sets?C.borderMid:C.border)}`,
-            background:showSets?C.purpleLight:C.surfaceAlt,
-            color:showSets?C.purple:(ex.sets?C.text:C.textMuted),
+            border:`1px solid ${showSets?C.accent:(ex.sets?C.borderMid:C.border)}`,
+            background:showSets?C.accentSoft:C.surfaceAlt,
+            color:showSets?C.accent:(ex.sets?C.text:C.textMuted),
             transition:"all .15s",
           }}>{ex.sets||setsPlaceholder}</button>
         ):ex.sets?(
@@ -549,22 +550,22 @@ function ExRow({ex,onUpdate,onDelete,db,onSaveToDb,setsPlaceholder="3×5",setsEd
         {ex.name.trim()&&db&&(
           <button onClick={()=>setShowSave(p=>!p)} style={{
             width:36,height:36,borderRadius:8,flexShrink:0,
-            background:showSave?C.purpleLight:"transparent",
-            border:`1px solid ${showSave?C.purple:C.border}`,
-            color:showSave?C.purple:C.textMuted,cursor:"pointer",fontSize:16,
+            background:showSave?C.accentSoft:"transparent",
+            border:`1px solid ${showSave?C.accent:C.border}`,
+            color:showSave?C.accent:C.textMuted,cursor:"pointer",fontSize:16,
             display:"flex",alignItems:"center",justifyContent:"center",
           }}>＋</button>
         )}
         <button onClick={onDelete} style={{width:36,height:36,borderRadius:8,flexShrink:0,background:"transparent",border:`1px solid ${C.border}`,color:C.textMuted,cursor:"pointer",fontSize:18,display:"flex",alignItems:"center",justifyContent:"center"}}>×</button>
       </div>
       {setsEditor&&showSets&&(
-        <div style={{marginTop:6,padding:"10px 12px",background:C.purpleLight,borderRadius:10}}>
+        <div style={{marginTop:6,padding:"10px 12px",background:C.accentSoft,borderRadius:10}}>
           <SetsEditor value={ex.sets} onChange={v=>onUpdate({...ex,sets:v})} />
         </div>
       )}
       {showSave&&db&&(
-        <div style={{marginTop:6,padding:"10px 12px",background:C.purpleLight,borderRadius:10,display:"flex",flexDirection:"column",gap:8}}>
-          <div style={{fontSize:12,fontWeight:600,color:C.purple}}>Opslaan in database</div>
+        <div style={{marginTop:6,padding:"10px 12px",background:C.accentSoft,borderRadius:10,display:"flex",flexDirection:"column",gap:8}}>
+          <div style={{fontSize:12,fontWeight:600,color:C.accent}}>Opslaan in database</div>
           <div style={{display:"flex",gap:8}}>
             <select value={saveSection} onChange={e=>{setSaveSection(e.target.value);setSavePartId("");}}
               style={{fontFamily:font,fontSize:13,color:C.text,background:C.surface,border:`1px solid ${C.border}`,borderRadius:7,padding:"7px 8px",outline:"none",flex:1}}>
@@ -630,9 +631,9 @@ function SetsEditor({value,onChange}) {
   };
   const chipS = active => ({
     height:28,borderRadius:6,padding:"0 9px",
-    border:`1px solid ${active?C.purple:C.border}`,
-    background:active?C.purpleLight:C.surfaceAlt,
-    color:active?C.purple:C.textMuted,
+    border:`1px solid ${active?C.accent:C.border}`,
+    background:active?C.accentSoft:C.surfaceAlt,
+    color:active?C.accent:C.textMuted,
     cursor:"pointer",fontSize:12,fontWeight:active?700:400,
     fontFamily:font,display:"flex",alignItems:"center",flexShrink:0,
   });
@@ -672,7 +673,7 @@ function WorkoutStartModal({exercises,onStart,onClose}) {
   const go = () => { saveRest(rest); onStart(rest); };
 
   return (
-    <Sheet title="Workout starten" accent={C.purple} onClose={onClose}>
+    <Sheet title="Workout starten" accent={C.accent} onClose={onClose}>
       <div style={{fontSize:13,color:C.textMuted,marginBottom:16}}>
         {valid.length} {valid.length===1?"oefening":"oefeningen"} · rusttijden worden onthouden
       </div>
@@ -682,13 +683,13 @@ function WorkoutStartModal({exercises,onStart,onClose}) {
             <span style={{fontSize:14,fontWeight:600,color:C.text}}>{label}</span>
             <div style={{display:"flex",alignItems:"center",gap:8,flexShrink:0}}>
               <button onClick={()=>setRest(r=>({...r,[key]:Math.max(0,r[key]-5)}))} style={{
-                width:34,height:34,borderRadius:9,border:`1px solid ${C.border}`,background:C.surfaceAlt,
+                width:34,height:34,borderRadius:8,border:`1px solid ${C.border}`,background:C.surfaceAlt,
                 color:C.text,cursor:"pointer",fontSize:17,fontFamily:font,fontWeight:700,
                 display:"flex",alignItems:"center",justifyContent:"center",
               }}>−</button>
               <span style={{fontSize:16,fontWeight:700,color:C.text,minWidth:48,textAlign:"center",fontVariantNumeric:"tabular-nums"}}>{rest[key]}s</span>
               <button onClick={()=>setRest(r=>({...r,[key]:r[key]+5}))} style={{
-                width:34,height:34,borderRadius:9,border:`1px solid ${C.border}`,background:C.surfaceAlt,
+                width:34,height:34,borderRadius:8,border:`1px solid ${C.border}`,background:C.surfaceAlt,
                 color:C.text,cursor:"pointer",fontSize:17,fontFamily:font,fontWeight:700,
                 display:"flex",alignItems:"center",justifyContent:"center",
               }}>+</button>
@@ -828,57 +829,57 @@ function WorkoutMode({exercises, onClose, initialRest}) {
 
   return (
     <div style={{
-      position:"fixed",inset:0,background:"#0f0f13",zIndex:3000,
+      position:"fixed",inset:0,background:C.bg,zIndex:3000,
       display:"flex",flexDirection:"column",fontFamily:font,
       WebkitUserSelect:"none",userSelect:"none",
     }}>
       {/* progress bar */}
-      <div style={{height:3,background:"#1e1e2a",flexShrink:0}}>
-        <div style={{height:"100%",background:C.purple,width:`${progress}%`,transition:"width .4s"}} />
+      <div style={{height:3,background:C.surfaceAlt,flexShrink:0}}>
+        <div style={{height:"100%",background:C.accent,width:`${progress}%`,transition:"width .4s"}} />
       </div>
 
       {/* header */}
       <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"14px 20px",flexShrink:0}}>
-        <div style={{fontSize:13,color:"#888",fontWeight:500}}>
+        <div style={{fontSize:13,color:C.textMuted,fontWeight:500}}>
           {phase==='done'?'Klaar':`Oefening ${exLabel}`}{setLabel&&phase==='exercise'&&` · ${setLabel}`}
         </div>
         <div style={{display:"flex",gap:8,alignItems:"center"}}>
           <button onClick={()=>setSpeechOn(s=>!s)} style={{
-            background:"#1e1e2a",border:"none",borderRadius:20,width:32,height:32,
-            cursor:"pointer",fontSize:16,color:speechOn?C.purple:"#444",
+            background:C.surfaceAlt,border:"none",borderRadius:20,height:32,padding:"0 12px",
+            cursor:"pointer",fontSize:12,fontFamily:font,color:speechOn?C.accent:C.textMuted,
             display:"flex",alignItems:"center",justifyContent:"center",
-          }}>{speechOn?"🔊":"🔇"}</button>
+          }}>{speechOn?"Stem aan":"Stem uit"}</button>
           <button onClick={()=>setShowRestCfg(s=>!s)} style={{
-            background:showRestCfg?"#2a2a3a":"#1e1e2a",border:"none",borderRadius:20,width:32,height:32,
-            cursor:"pointer",fontSize:15,color:showRestCfg?C.purple:"#666",
+            background:showRestCfg?C.surfaceHover:C.surfaceAlt,border:"none",borderRadius:20,width:32,height:32,
+            cursor:"pointer",fontSize:15,color:showRestCfg?C.accent:C.textMuted,
             display:"flex",alignItems:"center",justifyContent:"center",
           }}>⏱</button>
           <button onClick={onClose} style={{
-            background:"#1e1e2a",border:"none",borderRadius:20,width:32,height:32,
-            cursor:"pointer",fontSize:18,color:"#888",display:"flex",alignItems:"center",justifyContent:"center",
+            background:C.surfaceAlt,border:"none",borderRadius:20,width:32,height:32,
+            cursor:"pointer",fontSize:18,color:C.textMuted,display:"flex",alignItems:"center",justifyContent:"center",
           }}>×</button>
         </div>
       </div>
 
       {/* rust-instellingen */}
       {showRestCfg&&(
-        <div style={{background:"#16161f",borderBottom:"1px solid #2a2a2a",padding:"12px 20px",flexShrink:0}}>
-          <div style={{fontSize:11,fontWeight:700,color:"#555",textTransform:"uppercase",letterSpacing:0.5,marginBottom:10}}>Rusttijd instellen</div>
+        <div style={{background:C.surface,borderBottom:`1px solid ${C.border}`,padding:"12px 20px",flexShrink:0}}>
+          <div style={{fontSize:11,fontWeight:700,color:C.textFaint,marginBottom:10}}>Rusttijd instellen</div>
           {[
             {label:"Kant-wissel",key:"side"},
             {label:"Volgende set",key:"set"},
             {label:"Volgende oefening",key:"ex"},
           ].map(({label,key})=>(
             <div key={key} style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:8}}>
-              <span style={{fontSize:13,color:"#aaa",minWidth:140}}>{label}</span>
+              <span style={{fontSize:13,color:C.textSub,minWidth:140}}>{label}</span>
               <div style={{display:"flex",alignItems:"center",gap:8}}>
                 <button onClick={()=>setRestDef(d=>({...d,[key]:Math.max(5,d[key]-5)}))} style={{
-                  background:"#1e1e2a",color:"#aaa",border:"1px solid #333",borderRadius:8,
+                  background:C.surfaceAlt,color:C.textSub,border:`1px solid ${C.borderMid}`,borderRadius:8,
                   width:30,height:30,fontSize:16,cursor:"pointer",fontFamily:font,fontWeight:700,display:"flex",alignItems:"center",justifyContent:"center",
                 }}>−</button>
-                <span style={{fontSize:15,fontWeight:700,color:"#fff",minWidth:36,textAlign:"center",fontVariantNumeric:"tabular-nums"}}>{restDef[key]}s</span>
+                <span style={{fontSize:15,fontWeight:700,color:C.text,minWidth:36,textAlign:"center",fontVariantNumeric:"tabular-nums"}}>{restDef[key]}s</span>
                 <button onClick={()=>setRestDef(d=>({...d,[key]:d[key]+5}))} style={{
-                  background:"#1e1e2a",color:"#aaa",border:"1px solid #333",borderRadius:8,
+                  background:C.surfaceAlt,color:C.textSub,border:`1px solid ${C.borderMid}`,borderRadius:8,
                   width:30,height:30,fontSize:16,cursor:"pointer",fontFamily:font,fontWeight:700,display:"flex",alignItems:"center",justifyContent:"center",
                 }}>+</button>
               </div>
@@ -892,46 +893,45 @@ function WorkoutMode({exercises, onClose, initialRest}) {
 
         {phase==='done' ? (
           <>
-            <div style={{fontSize:56,marginBottom:16}}>🎉</div>
-            <div style={{fontSize:24,fontWeight:700,color:"#fff",marginBottom:8}}>Workout klaar!</div>
-            <div style={{fontSize:14,color:"#888",marginBottom:40}}>{validExs.length} oefeningen afgerond</div>
+                        <div style={{fontSize:24,fontWeight:700,color:C.text,marginBottom:8}}>Workout klaar!</div>
+            <div style={{fontSize:14,color:C.textMuted,marginBottom:40}}>{validExs.length} oefeningen afgerond</div>
             <button onClick={onClose} style={{
-              background:C.purple,color:"#0A0A0A",border:"none",borderRadius:14,
+              background:C.accent,color:C.onAccent,border:"none",borderRadius:10,
               padding:"16px 40px",fontSize:17,fontWeight:700,cursor:"pointer",fontFamily:font,
             }}>Afsluiten</button>
           </>
 
         ) : phase==='rest' ? (
           <>
-            <div style={{fontSize:13,fontWeight:600,color:"#888",textTransform:"uppercase",letterSpacing:1,marginBottom:16}}>
+            <div style={{fontSize:13,fontWeight:600,color:C.textMuted,marginBottom:16}}>
               {nextSide ? 'Wissel kant' : isNewEx ? 'Volgende oefening' : 'Rust'}
             </div>
             {nextSide ? (
-              <div style={{fontSize:28,fontWeight:800,color:"#fff",marginBottom:20}}>
+              <div style={{fontSize:28,fontWeight:800,color:C.text,marginBottom:20}}>
                 → {nextSide}e kant
               </div>
             ) : nextEx && isNewEx ? (
-              <div style={{fontSize:15,color:"#aaa",marginBottom:20}}>
-                Daarna: <span style={{color:"#fff",fontWeight:600}}>{nextEx.name}</span>
+              <div style={{fontSize:15,color:C.textSub,marginBottom:20}}>
+                Daarna: <span style={{color:C.text,fontWeight:600}}>{nextEx.name}</span>
               </div>
             ) : null}
             <div style={{
               fontSize:88,fontWeight:800,lineHeight:1,marginBottom:20,
               fontVariantNumeric:"tabular-nums",
-              color: restSec>5?"#fff":C.red,
+              color: restSec>5?C.text:C.red,
             }}>{restSec}</div>
             <div style={{display:"flex",gap:12,marginBottom:24}}>
               <button onClick={()=>setRestSec(s=>Math.max(5,s-10))} style={{
-                background:"#1e1e2a",color:"#aaa",border:"1px solid #333",borderRadius:10,
+                background:C.surfaceAlt,color:C.textSub,border:`1px solid ${C.borderMid}`,borderRadius:10,
                 padding:"8px 20px",fontSize:15,fontWeight:600,cursor:"pointer",fontFamily:font,
               }}>−10s</button>
               <button onClick={()=>setRestSec(s=>s+10)} style={{
-                background:"#1e1e2a",color:"#aaa",border:"1px solid #333",borderRadius:10,
+                background:C.surfaceAlt,color:C.textSub,border:`1px solid ${C.borderMid}`,borderRadius:10,
                 padding:"8px 20px",fontSize:15,fontWeight:600,cursor:"pointer",fontFamily:font,
               }}>+10s</button>
             </div>
             <button onClick={skipRest} style={{
-              background:"#1e1e2a",color:"#aaa",border:"1px solid #333",borderRadius:12,
+              background:C.surfaceAlt,color:C.textSub,border:`1px solid ${C.borderMid}`,borderRadius:10,
               padding:"12px 28px",fontSize:15,fontWeight:600,cursor:"pointer",fontFamily:font,
             }}>Overslaan →</button>
           </>
@@ -939,11 +939,11 @@ function WorkoutMode({exercises, onClose, initialRest}) {
         ) : (
           <>
             {sideLabel&&(
-              <div style={{fontSize:13,fontWeight:600,color:C.purple,textTransform:"uppercase",letterSpacing:1,marginBottom:12}}>
+              <div style={{fontSize:13,fontWeight:600,color:C.accent,marginBottom:12}}>
                 {sideLabel}e kant
               </div>
             )}
-            <div style={{fontSize:26,fontWeight:700,color:"#fff",marginBottom:24,lineHeight:1.3}}>
+            <div style={{fontSize:26,fontWeight:700,color:C.text,marginBottom:24,lineHeight:1.3}}>
               {ex?.name}
             </div>
 
@@ -952,12 +952,12 @@ function WorkoutMode({exercises, onClose, initialRest}) {
               <div style={{marginBottom:36}}>
                 <div style={{
                   fontSize:100,fontWeight:800,lineHeight:1,fontVariantNumeric:"tabular-nums",transition:"color .3s",
-                  color: cur.timeLeft!==null&&cur.timeLeft<=5 ? C.red : "#fff",
+                  color: cur.timeLeft!==null&&cur.timeLeft<=5 ? C.red : C.text,
                 }}>{cur.timeLeft??cur.p.value}</div>
-                <div style={{fontSize:14,color:"#666",marginTop:8}}>seconden</div>
+                <div style={{fontSize:14,color:C.textMuted,marginTop:8}}>seconden</div>
                 <button onClick={()=>setCur(p=>({...p,running:!p.running}))} style={{
-                  marginTop:20,background:"#1e1e2a",color:cur.running?"#aaa":C.purple,
-                  border:"1px solid #333",borderRadius:12,padding:"10px 24px",
+                  marginTop:20,background:C.surfaceAlt,color:cur.running?C.textSub:C.accent,
+                  border:`1px solid ${C.borderMid}`,borderRadius:10,padding:"10px 24px",
                   fontSize:14,fontWeight:600,cursor:"pointer",fontFamily:font,
                 }}>{cur.running?'⏸ Pauzeer':'▶ Start'}</button>
               </div>
@@ -967,25 +967,25 @@ function WorkoutMode({exercises, onClose, initialRest}) {
               <div style={{marginBottom:36}}>
                 <div style={{
                   fontSize:100,fontWeight:800,lineHeight:1,fontVariantNumeric:"tabular-nums",
-                  color:"#fff",
+                  color:C.text,
                 }}>{cur.p.value}</div>
-                <div style={{fontSize:14,color:"#666",marginTop:8}}>herhalingen</div>
+                <div style={{fontSize:14,color:C.textMuted,marginTop:8}}>herhalingen</div>
               </div>
 
             ) : ex?.sets ? (
-              <div style={{fontSize:18,color:"#aaa",marginBottom:36,background:"#1e1e2a",padding:"12px 20px",borderRadius:10}}>
+              <div style={{fontSize:18,color:C.textSub,marginBottom:36,background:C.surfaceAlt,padding:"12px 20px",borderRadius:10}}>
                 {ex.sets}
               </div>
             ) : null}
 
             <button onClick={advance} style={{
-              background:C.purple,color:"#0A0A0A",border:"none",borderRadius:16,
+              background:C.accent,color:C.onAccent,border:"none",borderRadius:10,
               padding:"18px 48px",fontSize:18,fontWeight:700,cursor:"pointer",fontFamily:font,
-              boxShadow:"0 4px 20px "+C.purple+"55",marginTop:8,
+              boxShadow:"0 4px 20px "+C.accent+"55",marginTop:8,
             }}>
               {cur.p.perSide&&cur.siIdx===0?`Wissel → Rechterkant`:
                cur.sIdx+1<cur.p.numSets?`Set ${cur.sIdx+2} →`:
-               cur.eIdx+1<validExs.length?`Volgende oefening →`:`Klaar 🎉`}
+               cur.eIdx+1<validExs.length?`Volgende oefening →`:`Klaar`}
             </button>
           </>
         )}
@@ -997,9 +997,9 @@ function WorkoutMode({exercises, onClose, initialRest}) {
           {validExs.map((e,i)=>(
             <div key={i} style={{
               fontSize:11,padding:"3px 10px",borderRadius:20,
-              background:i<cur.eIdx?"#1e1e2a":i===cur.eIdx?C.purple+"33":"#1e1e2a",
-              color:i<cur.eIdx?"#444":i===cur.eIdx?C.purple:"#555",
-              border:i===cur.eIdx?`1px solid ${C.purple}33`:"1px solid transparent",
+              background:i<cur.eIdx?C.surfaceAlt:i===cur.eIdx?C.accent+"33":C.surfaceAlt,
+              color:i<cur.eIdx?C.textFaint:i===cur.eIdx?C.accent:C.textFaint,
+              border:i===cur.eIdx?`1px solid ${C.accent}33`:"1px solid transparent",
               fontWeight:i===cur.eIdx?600:400,
             }}>{e.name}</div>
           ))}
@@ -1017,17 +1017,17 @@ function WorkoutMode({exercises, onClose, initialRest}) {
 // vanzelf af zodra je die dag daar hebt afgerond.
 
 const MORNING_OPTS = [
-  { id:"reps",       label:"Reps",                  icon:"🔁", tab:"reps", desc:"De sessie van vandaag in de Reps-app" },
-  { id:"mobility",   label:"Mobiliteit",            icon:"🧘", tab:"mob",  desc:"De sessie van vandaag in de Mobiliteit-app" },
-  { id:"ssmobility", label:"Strength Side mobility",icon:"▶️", tab:null,   desc:"Je eigen follow-along mobiliteitsroutine" },
+  { id:"reps",       label:"Reps", tab:"reps", desc:"De sessie van vandaag in de Reps-app" },
+  { id:"mobility",   label:"Mobiliteit", tab:"mob",  desc:"De sessie van vandaag in de Mobiliteit-app" },
+  { id:"ssmobility", label:"Strength Side mobility", tab:null,   desc:"Je eigen follow-along mobiliteitsroutine" },
 ];
 const EVENING_OPTS = [
-  { id:"kracht",       label:"Kracht",       icon:"🏋️" },
-  { id:"conditioning", label:"Conditioning", icon:"🔥" },
-  { id:"rope",         label:"Rope",         icon:"🪢" },
-  { id:"hardlopen",    label:"Hardlopen",    icon:"🏃" },
-  { id:"zwemmen",      label:"Zwemmen",      icon:"🏊" },
-  { id:"skills",       label:"Skills",       icon:"🤸", tab:"skills", desc:"De sessie van vandaag in Skill calisthenics" },
+  { id:"kracht",       label:"Kracht" },
+  { id:"conditioning", label:"Conditioning" },
+  { id:"rope",         label:"Rope" },
+  { id:"hardlopen",    label:"Hardlopen" },
+  { id:"zwemmen",      label:"Zwemmen" },
+  { id:"skills",       label:"Skills", tab:"skills", desc:"De sessie van vandaag in Skill calisthenics" },
 ];
 const optById = (opts,id) => opts.find(o=>o.id===id) || null;
 
@@ -1040,12 +1040,12 @@ function OptionPicker({opts,value,onPick,color,bg}) {
         return (
           <button key={o.id} onClick={()=>onPick(on?null:o.id)} style={{
             display:"flex",alignItems:"center",gap:6,cursor:"pointer",fontFamily:font,
-            fontSize:13,fontWeight:on?600:400,padding:"9px 12px",borderRadius:9,
+            fontSize:13,fontWeight:on?600:400,padding:"9px 12px",borderRadius:8,
             background:on?bg:C.surfaceAlt,
             border:`1px solid ${on?color:C.border}`,
             color:on?color:C.textSub,
           }}>
-            <span style={{fontSize:14}}>{o.icon}</span>{o.label}
+            {o.label}
           </button>
         );
       })}
@@ -1067,19 +1067,19 @@ function DayCard({dayKey,day,onChange,onOpenTab,autoDone}) {
   const eveningDone = !!day.eveningDone || eveningAuto;
   const hasNote = day.note && day.note.trim();
 
-  const chip = (opt,done,color,bg) => opt && (
-    <span style={{fontSize:11,color,background:bg,padding:"2px 7px",borderRadius:5,fontWeight:done?700:400}}>
-      {done?"✓":opt.icon} {opt.label}
+  const chip = (opt,done) => opt && (
+    <span style={{fontSize:12,color:done?C.onAccent:C.textSub,background:done?C.accent:C.surfaceAlt,padding:"2px 7px",borderRadius:4,fontWeight:done?600:400}}>
+      {done?"✓ ":""}{opt.label}
     </span>
   );
 
   const blok = (titel,kleur,bg,opts,value,doneVal,autoVal,onPick,onToggle) => (
     <div style={{padding:"12px 14px"}}>
       <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:10,marginBottom:9}}>
-        <div style={{fontSize:11,fontWeight:700,color:kleur,textTransform:"uppercase",letterSpacing:0.5}}>{titel}</div>
+        <div style={{fontSize:13,fontWeight:600,color:C.textSub}}>{titel}</div>
         {value&&(
           autoVal
-            ? <span style={{fontSize:11,color:C.green,fontWeight:600}}>✓ afgerond in de app</span>
+            ? <span style={{fontSize:11,color:C.accent,fontWeight:600}}>✓ afgerond in de app</span>
             : <DoneToggle done={doneVal} color={kleur} bg={bg} onClick={onToggle} />
         )}
       </div>
@@ -1088,21 +1088,21 @@ function DayCard({dayKey,day,onChange,onOpenTab,autoDone}) {
   );
 
   return (
-    <div style={{background:C.surface,border:`1px solid ${C.border}`,borderRadius:12,marginBottom:8,overflow:"hidden",boxShadow:C.shadow}}>
+    <div style={{background:C.surface,border:`1px solid ${C.border}`,borderRadius:10,marginBottom:8,overflow:"hidden",boxShadow:C.shadow}}>
       <button onClick={()=>setOpen(p=>!p)} style={{
         display:"flex",alignItems:"center",gap:12,padding:"13px 14px",
         width:"100%",background:"none",border:"none",cursor:"pointer",fontFamily:font,textAlign:"left",
       }}>
         <div style={{width:40,height:40,borderRadius:10,background:C.surfaceAlt,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}>
-          <span style={{fontSize:11,fontWeight:700,color:C.textMuted,letterSpacing:0.5,textTransform:"uppercase"}}>{DAY_SHORT[dayKey]}</span>
+          <span style={{fontSize:11,fontWeight:700,color:C.textMuted}}>{DAY_SHORT[dayKey]}</span>
         </div>
         <div style={{flex:1,minWidth:0}}>
           <div style={{fontSize:15,fontWeight:600,color:C.text}}>{DAY_LABELS[dayKey]}</div>
           <div style={{display:"flex",alignItems:"center",gap:6,marginTop:3,flexWrap:"wrap"}}>
-            {chip(morning,morningDone,C.amber,C.amberLight)}
-            {chip(evening,eveningDone,C.purple,C.purpleLight)}
+            {chip(morning,morningDone)}
+            {chip(evening,eveningDone)}
             {!morning&&!evening&&<span style={{fontSize:12,color:C.textMuted}}>Niets ingepland</span>}
-            {hasNote&&<span style={{fontSize:11,color:C.textMuted}}>📝</span>}
+            {hasNote&&<span style={{fontSize:11,color:C.textMuted}}>notitie</span>}
           </div>
         </div>
         <span style={{fontSize:16,color:C.textMuted,flexShrink:0,transition:"transform .2s",transform:open?"rotate(180deg)":"rotate(0deg)"}}>⌄</span>
@@ -1110,7 +1110,7 @@ function DayCard({dayKey,day,onChange,onOpenTab,autoDone}) {
 
       {open&&(
         <div style={{borderTop:`1px solid ${C.border}`}}>
-          {blok("☀️ Ochtend",C.amber,C.amberLight,MORNING_OPTS,day.morning,morningDone,morningAuto,
+          {blok("Ochtend",C.accent,C.accentSoft,MORNING_OPTS,day.morning,morningDone,morningAuto,
             v=>upd({morning:v}), ()=>upd({morningDone:!day.morningDone}))}
 
           {/* Doorklikken naar de app waar deze sessie in staat. */}
@@ -1123,7 +1123,7 @@ function DayCard({dayKey,day,onChange,onOpenTab,autoDone}) {
           )}
 
           <div style={{height:1,background:C.border,margin:"0 14px"}} />
-          {blok("🌙 Avond",C.purple,C.purpleLight,EVENING_OPTS,day.evening,eveningDone,eveningAuto,
+          {blok("Avond",C.accent,C.accentSoft,EVENING_OPTS,day.evening,eveningDone,eveningAuto,
             v=>upd({evening:v}), ()=>upd({eveningDone:!day.eveningDone}))}
 
           {evening&&evening.tab&&(
@@ -1136,7 +1136,7 @@ function DayCard({dayKey,day,onChange,onOpenTab,autoDone}) {
 
           <div style={{padding:"0 14px 14px"}}>
             <textarea value={day.note||""} onChange={e=>upd({note:e.target.value})}
-              placeholder="📝 Optionele notitie…" rows={2}
+              placeholder="Notitie (optioneel)" rows={2}
               style={inp({resize:"vertical",fontSize:13,lineHeight:1.5})} />
           </div>
         </div>
@@ -1162,16 +1162,16 @@ function WeekEval({week,onSave,extraDone=0}) {
   },0);
 
   return (
-    <div style={{background:C.surface,border:`1px solid ${C.border}`,borderRadius:12,overflow:"hidden",marginTop:16,boxShadow:C.shadowLg}}>
-      <div style={{padding:"14px 16px",background:C.purpleLight,borderBottom:`1px solid ${C.purpleMid}`}}>
-        <div style={{fontSize:15,fontWeight:700,color:C.purple}}>Week {week.weekNum} afsluiten</div>
-        <div style={{fontSize:13,color:C.purple+"99",marginTop:2}}>Leg vast hoe de week ging en maak week {week.weekNum+1} aan.</div>
+    <div style={{background:C.surface,border:`1px solid ${C.border}`,borderRadius:10,overflow:"hidden",marginTop:16}}>
+      <div style={{padding:"14px 16px",borderBottom:`1px solid ${C.border}`}}>
+        <div style={{fontSize:15,fontWeight:700,color:C.text}}>Week {week.weekNum} afsluiten</div>
+        <div style={{fontSize:13,color:C.textMuted,marginTop:2}}>Leg vast hoe de week ging en maak week {week.weekNum+1} aan.</div>
       </div>
       <div style={{padding:"16px"}}>
         {gepland>0&&(
           <div style={{marginBottom:16,padding:"10px 12px",background:C.surfaceAlt,borderRadius:10}}>
             <div style={{fontSize:13,color:C.textSub}}>
-              <span style={{fontWeight:700,color:gedaan===gepland?C.green:C.text}}>{gedaan}</span>
+              <span style={{fontWeight:700,color:gedaan===gepland?C.accent:C.text}}>{gedaan}</span>
               <span style={{color:C.textMuted}}> van {gepland} ingepland{gepland===1?" onderdeel":"e onderdelen"} afgevinkt</span>
             </div>
           </div>
@@ -1184,7 +1184,7 @@ function WeekEval({week,onSave,extraDone=0}) {
             style={inp({resize:"vertical",lineHeight:1.5})} />
         </div>
         <Btn onClick={()=>onSave(note)} variant="primary" full size="lg">
-          Week afsluiten → Week {week.weekNum+1} aanmaken
+          Afsluiten en week {week.weekNum+1} starten
         </Btn>
       </div>
     </div>
@@ -1208,7 +1208,7 @@ function RoutineCard({routine,onChangeName,onChangeExercises,onChangeType,onChan
   const updLink = (i,v) => { const l=[...links]; l[i]=v; onChangeLinks(l); };
   const delLink = i => onChangeLinks(links.filter((_,j)=>j!==i));
 
-  const typeIcon  = routine.type==="ochtend"?"☀️":routine.type==="avond"?"🌙":"·";
+  const typeIcon  = "·";
 
   return (
     <>
@@ -1221,14 +1221,14 @@ function RoutineCard({routine,onChangeName,onChangeExercises,onChangeType,onChan
       <WorkoutMode exercises={workout.exercises} initialRest={workout.rest}
         onClose={()=>setWorkout(null)} />
     )}
-    <div style={{background:C.surface,border:`1px solid ${C.border}`,borderRadius:12,marginBottom:8,overflow:"hidden",boxShadow:C.shadow}}>
+    <div style={{background:C.surface,border:`1px solid ${C.border}`,borderRadius:10,marginBottom:8,overflow:"hidden",boxShadow:C.shadow}}>
       <div style={{
         display:"flex",alignItems:"center",gap:8,padding:"12px 14px",
         background:open?C.surfaceAlt:C.surface,
         borderBottom:open?`1px solid ${C.border}`:"none",
       }}>
         <button onClick={()=>setOpen(p=>!p)} style={{background:"none",border:"none",cursor:"pointer",color:C.textMuted,fontSize:14,padding:0,flexShrink:0,lineHeight:1,transition:"transform .15s",transform:open?"rotate(90deg)":"rotate(0deg)"}}>▶</button>
-        <span style={{fontSize:13,flexShrink:0,lineHeight:1}}>{isVideo?"▶️":typeIcon}</span>
+        <span style={{fontSize:13,flexShrink:0,lineHeight:1}}>{isVideo?"▶":typeIcon}</span>
         <input value={routine.name} onChange={e=>onChangeName(e.target.value)}
           style={{fontFamily:font,fontSize:14,fontWeight:600,color:C.text,background:"transparent",border:"none",outline:"none",flex:1,minWidth:0}} />
         <span style={{fontSize:12,color:C.textMuted,flexShrink:0}}>
@@ -1240,13 +1240,13 @@ function RoutineCard({routine,onChangeName,onChangeExercises,onChangeType,onChan
         <div style={{padding:"12px 14px 14px"}}>
           {/* Soort: oefeningenlijst of follow-along video */}
           <div style={{display:"flex",gap:4,background:C.surfaceAlt,borderRadius:10,padding:3,marginBottom:10}}>
-            <Seg active={!isVideo} color={C.green}  bg={C.greenLight}  onClick={()=>onPatch({kind:"exercises"})}>📋 Oefeningen</Seg>
-            <Seg active={isVideo}  color={C.purple} bg={C.purpleLight} onClick={()=>onPatch({kind:"video"})}>▶️ Video</Seg>
+            <Seg active={!isVideo} color={C.accent}  bg={C.accentSoft}  onClick={()=>onPatch({kind:"exercises"})}>Oefeningen</Seg>
+            <Seg active={isVideo}  color={C.accent} bg={C.accentSoft} onClick={()=>onPatch({kind:"video"})}>Video</Seg>
           </div>
           {/* Type selector */}
           <div style={{display:"flex",gap:4,background:C.surfaceAlt,borderRadius:10,padding:3,marginBottom:12}}>
-            <Seg active={routine.type==="ochtend"} color={C.amber}  bg={C.amberLight}  onClick={()=>onChangeType("ochtend")}>☀️ Ochtend</Seg>
-            <Seg active={routine.type==="avond"}   color={C.purple} bg={C.purpleLight} onClick={()=>onChangeType("avond")}>🌙 Avond</Seg>
+            <Seg active={routine.type==="ochtend"} color={C.textSub}  bg={C.surfaceAlt}  onClick={()=>onChangeType("ochtend")}>Ochtend</Seg>
+            <Seg active={routine.type==="avond"}   color={C.accent} bg={C.accentSoft} onClick={()=>onChangeType("avond")}>Avond</Seg>
             <Seg active={!routine.type}                                                 onClick={()=>onChangeType(null)}>Beide</Seg>
           </div>
 
@@ -1284,8 +1284,8 @@ function RoutineCard({routine,onChangeName,onChangeExercises,onChangeType,onChan
 
           {/* Notities */}
           <div style={{marginTop:16,paddingTop:14,borderTop:`1px solid ${C.border}`}}>
-            <div style={{fontSize:11,fontWeight:700,color:C.textMuted,textTransform:"uppercase",letterSpacing:0.5,marginBottom:7}}>
-              📝 Notities
+            <div style={{fontSize:11,fontWeight:700,color:C.textMuted,marginBottom:7}}>
+              Notities
             </div>
             <textarea value={routine.notes||""} onChange={e=>onChangeNotes(e.target.value)}
               placeholder="Aandachtspunten, cues, blessures om rekening mee te houden…"
@@ -1294,8 +1294,8 @@ function RoutineCard({routine,onChangeName,onChangeExercises,onChangeType,onChan
 
           {/* Links */}
           <div style={{marginTop:14,paddingTop:14,borderTop:`1px solid ${C.border}`}}>
-            <div style={{fontSize:11,fontWeight:700,color:C.textMuted,textTransform:"uppercase",letterSpacing:0.5,marginBottom:7}}>
-              🔗 Links
+            <div style={{fontSize:11,fontWeight:700,color:C.textMuted,marginBottom:7}}>
+              Links
             </div>
             {links.length===0&&(
               <div style={{fontSize:13,color:C.textMuted,fontStyle:"italic",marginBottom:8}}>Nog geen links</div>
@@ -1308,7 +1308,7 @@ function RoutineCard({routine,onChangeName,onChangeExercises,onChangeType,onChan
                   {l.url&&(
                     <a href={l.url} target="_blank" rel="noopener noreferrer" style={{
                       width:34,height:34,borderRadius:8,flexShrink:0,textDecoration:"none",
-                      background:C.greenLight,border:`1px solid ${C.green}`,color:C.green,fontSize:14,
+                      background:C.accentSoft,border:`1px solid ${C.accent}`,color:C.accent,fontSize:14,
                       display:"flex",alignItems:"center",justifyContent:"center",
                     }}>↗</a>
                   )}
@@ -1377,9 +1377,8 @@ function RoutinesTab({routines,onChange,db}) {
       </div>
 
       {routines.length===0&&(
-        <div style={{background:C.surface,border:`1px solid ${C.border}`,borderRadius:12,padding:"32px 20px",textAlign:"center"}}>
-          <div style={{fontSize:32,marginBottom:10}}>📋</div>
-          <div style={{fontSize:14,fontWeight:600,color:C.text,marginBottom:4}}>Nog niets aangemaakt</div>
+        <div style={{background:C.surface,border:`1px solid ${C.border}`,borderRadius:10,padding:"32px 20px",textAlign:"center"}}>
+                    <div style={{fontSize:14,fontWeight:600,color:C.text,marginBottom:4}}>Nog niets aangemaakt</div>
           <div style={{fontSize:13,color:C.textMuted,marginBottom:16}}>
             Maak een oefenroutine, of verzamel je follow-along video's als losse items.
           </div>
@@ -1392,8 +1391,8 @@ function RoutinesTab({routines,onChange,db}) {
 
       {videos.length>0&&(
         <div style={{marginBottom:22}}>
-          <div style={{fontSize:11,fontWeight:700,color:C.textMuted,textTransform:"uppercase",letterSpacing:0.5,marginBottom:8}}>
-            ▶️ Video's · {videos.length}
+          <div style={{fontSize:11,fontWeight:700,color:C.textMuted,marginBottom:8}}>
+            Video's · {videos.length}
           </div>
           {videos.map(card)}
         </div>
@@ -1402,8 +1401,8 @@ function RoutinesTab({routines,onChange,db}) {
       {lists.length>0&&(
         <div>
           {videos.length>0&&(
-            <div style={{fontSize:11,fontWeight:700,color:C.textMuted,textTransform:"uppercase",letterSpacing:0.5,marginBottom:8}}>
-              📋 Oefenroutines · {lists.length}
+            <div style={{fontSize:11,fontWeight:700,color:C.textMuted,marginBottom:8}}>
+              Oefenroutines · {lists.length}
             </div>
           )}
           {lists.map(card)}
@@ -1455,8 +1454,8 @@ function DatabaseTab({db,onChange}) {
   },[dragging, db, onChange]);
 
   const SECTIONS = [
-    {key:"mobiliteit",label:"Mobiliteit",color:C.amber,bg:C.amberLight,icon:"🤸"},
-    {key:"gym",       label:"Gym",       color:C.purple,bg:C.purpleLight,icon:"🏋️"},
+    {key:"mobiliteit",label:"Mobiliteit",color:C.textSub,bg:C.surfaceAlt},
+    {key:"gym",       label:"Gym",       color:C.accent,bg:C.accentSoft},
   ];
 
   return (
@@ -1466,8 +1465,8 @@ function DatabaseTab({db,onChange}) {
           position:"fixed",top:0,left:0,right:0,zIndex:200,pointerEvents:"none",
           display:"flex",justifyContent:"center",paddingTop:60,
         }}>
-          <div style={{background:C.purple,color:"#0A0A0A",borderRadius:20,padding:"6px 14px",fontSize:13,fontWeight:600,boxShadow:C.shadowLg,opacity:0.9}}>
-            ✥ Versleep naar lichaamsdeel
+          <div style={{background:C.accent,color:C.onAccent,borderRadius:20,padding:"6px 14px",fontSize:13,fontWeight:600,boxShadow:C.shadowLg,opacity:0.9}}>
+            Versleep naar lichaamsdeel
           </div>
         </div>
       )}
@@ -1476,7 +1475,7 @@ function DatabaseTab({db,onChange}) {
         <div key={s.key} style={{marginBottom:28}}>
           <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:10}}>
             <div style={{display:"flex",alignItems:"center",gap:8}}>
-              <span style={{fontSize:18}}>{s.icon}</span>
+              
               <span style={{fontSize:17,fontWeight:700,color:C.text}}>{s.label}</span>
             </div>
             <Btn onClick={()=>addPart(s.key)} variant={s.key==="mobiliteit"?"amber":"purple"} size="sm">+ Lichaamsdeel</Btn>
@@ -1487,9 +1486,9 @@ function DatabaseTab({db,onChange}) {
             return (
               <div key={part.id}
                 style={{
-                  background:C.surface,border:`1.5px solid ${isDropTarget?C.purple:C.border}`,
-                  borderRadius:12,marginBottom:8,overflow:"hidden",
-                  boxShadow:isDropTarget?`0 0 0 3px ${C.purple}22`:C.shadow,
+                  background:C.surface,border:`1.5px solid ${isDropTarget?C.accent:C.border}`,
+                  borderRadius:10,marginBottom:8,overflow:"hidden",
+                  boxShadow:isDropTarget?`0 0 0 3px ${C.accent}22`:C.shadow,
                   transition:"border-color .15s, box-shadow .15s",
                 }}
                 onDragOver={e=>{e.preventDefault();setDragOver({section:s.key,partId:part.id,idx:part.exercises.length});}}
@@ -1507,7 +1506,7 @@ function DatabaseTab({db,onChange}) {
                 </div>
 
                 {!expanded[part.id]&&dragging&&(
-                  <div style={{padding:"8px 14px",fontSize:12,color:C.purple,fontStyle:"italic",background:C.purpleLight,borderTop:`1px solid ${C.purpleMid}`}}>
+                  <div style={{padding:"8px 14px",fontSize:12,color:C.accent,fontStyle:"italic",background:C.accentSoft,borderTop:`1px solid ${C.accentMid}`}}>
                     ↓ Laat hier los om toe te voegen
                   </div>
                 )}
@@ -1516,9 +1515,9 @@ function DatabaseTab({db,onChange}) {
                   <div style={{padding:"10px 14px 14px"}}>
                     {part.exercises.length===0&&(
                       <div style={{
-                        padding:"12px",borderRadius:8,border:`2px dashed ${isDropTarget?C.purple:C.border}`,
-                        fontSize:13,color:isDropTarget?C.purple:C.textMuted,textAlign:"center",
-                        background:isDropTarget?C.purpleLight:"transparent",transition:"all .15s",
+                        padding:"12px",borderRadius:8,border:`2px dashed ${isDropTarget?C.accent:C.border}`,
+                        fontSize:13,color:isDropTarget?C.accent:C.textMuted,textAlign:"center",
+                        background:isDropTarget?C.accentSoft:"transparent",transition:"all .15s",
                       }}>
                         {isDropTarget?"Loslaten om hier neer te zetten":"Geen oefeningen — sleep er een naartoe of klik + Oef."}
                       </div>
@@ -1532,8 +1531,8 @@ function DatabaseTab({db,onChange}) {
                             <div
                               onDragOver={e=>{e.preventDefault();e.stopPropagation();setDragOver({section:s.key,partId:part.id,idx:exIdx});}}
                               onDrop={e=>{e.preventDefault();e.stopPropagation();dropExercise(s.key,part.id,exIdx);}}
-                              style={{height:isHoverSlot?28:6,borderRadius:6,background:isHoverSlot?C.purpleLight:"transparent",border:isHoverSlot?`2px dashed ${C.purple}`:"none",transition:"all .15s",display:"flex",alignItems:"center",justifyContent:"center"}}>
-                              {isHoverSlot&&<span style={{fontSize:11,color:C.purple,fontWeight:600}}>Hier neerzetten</span>}
+                              style={{height:isHoverSlot?28:6,borderRadius:6,background:isHoverSlot?C.accentSoft:"transparent",border:isHoverSlot?`2px dashed ${C.accent}`:"none",transition:"all .15s",display:"flex",alignItems:"center",justifyContent:"center"}}>
+                              {isHoverSlot&&<span style={{fontSize:11,color:C.accent,fontWeight:600}}>Hier neerzetten</span>}
                             </div>
                           )}
                           <div
@@ -1556,22 +1555,22 @@ function DatabaseTab({db,onChange}) {
                               <button onClick={()=>toggleEx(ex.id)} style={{background:"none",border:"none",cursor:"pointer",color:C.textMuted,fontSize:12,padding:0,flexShrink:0,transition:"transform .15s",transform:exExpanded[ex.id]?"rotate(90deg)":"rotate(0deg)"}}>▶</button>
                               <input value={ex.name} onChange={e=>updateEx(s.key,part.id,ex.id,"name",e.target.value)}
                                 style={{fontFamily:font,fontSize:14,fontWeight:500,color:C.text,background:"transparent",border:"none",outline:"none",flex:1,minWidth:0}} />
-                              {ex.video&&<span style={{fontSize:11,color:C.green,flexShrink:0}}>▶</span>}
+                              {ex.video&&<span style={{fontSize:11,color:C.accent,flexShrink:0}}>▶</span>}
                               <button onClick={()=>removeEx(s.key,part.id,ex.id)} style={{background:"none",border:"none",color:C.textMuted,cursor:"pointer",fontSize:18,padding:"0 2px",lineHeight:1,flexShrink:0}}>×</button>
                             </div>
                             {exExpanded[ex.id]&&(
                               <div style={{padding:"10px 12px",display:"flex",flexDirection:"column",gap:8}}>
                                 <div>
-                                  <div style={{fontSize:11,fontWeight:600,color:C.textMuted,textTransform:"uppercase",letterSpacing:0.5,marginBottom:4}}>Uitleg</div>
+                                  <div style={{fontSize:11,fontWeight:600,color:C.textMuted,marginBottom:4}}>Uitleg</div>
                                   <textarea value={ex.uitleg} onChange={e=>updateEx(s.key,part.id,ex.id,"uitleg",e.target.value)}
                                     placeholder="Beschrijf de uitvoering…" rows={3}
                                     style={inp({resize:"vertical",lineHeight:1.5,fontSize:13})} />
                                 </div>
                                 <div>
-                                  <div style={{fontSize:11,fontWeight:600,color:C.textMuted,textTransform:"uppercase",letterSpacing:0.5,marginBottom:4}}>Video (optioneel)</div>
+                                  <div style={{fontSize:11,fontWeight:600,color:C.textMuted,marginBottom:4}}>Video (optioneel)</div>
                                   <input value={ex.video} onChange={e=>updateEx(s.key,part.id,ex.id,"video",e.target.value)}
                                     placeholder="YouTube of andere link…" style={inp({fontSize:13})} />
-                                  {ex.video&&<a href={ex.video} target="_blank" rel="noopener noreferrer" style={{display:"block",marginTop:5,fontSize:12,color:C.green,fontWeight:500}}>↗ Open video</a>}
+                                  {ex.video&&<a href={ex.video} target="_blank" rel="noopener noreferrer" style={{display:"block",marginTop:5,fontSize:12,color:C.accent,fontWeight:500}}>↗ Open video</a>}
                                 </div>
                               </div>
                             )}
@@ -1585,8 +1584,8 @@ function DatabaseTab({db,onChange}) {
                         <div
                           onDragOver={e=>{e.preventDefault();e.stopPropagation();setDragOver({section:s.key,partId:part.id,idx:part.exercises.length});}}
                           onDrop={e=>{e.preventDefault();e.stopPropagation();dropExercise(s.key,part.id,part.exercises.length);}}
-                          style={{height:isEnd?28:8,borderRadius:6,background:isEnd?C.purpleLight:"transparent",border:isEnd?`2px dashed ${C.purple}`:"none",transition:"all .15s",display:"flex",alignItems:"center",justifyContent:"center"}}>
-                          {isEnd&&<span style={{fontSize:11,color:C.purple,fontWeight:600}}>Hier neerzetten</span>}
+                          style={{height:isEnd?28:8,borderRadius:6,background:isEnd?C.accentSoft:"transparent",border:isEnd?`2px dashed ${C.accent}`:"none",transition:"all .15s",display:"flex",alignItems:"center",justifyContent:"center"}}>
+                          {isEnd&&<span style={{fontSize:11,color:C.accent,fontWeight:600}}>Hier neerzetten</span>}
                         </div>
                       );
                     })()}
@@ -1614,7 +1613,7 @@ export class ErrorBoundary extends Component {
       <div style={{fontFamily:font,background:C.bg,minHeight:"100vh",color:C.text,
         display:"flex",alignItems:"center",justifyContent:"center",padding:20}}>
         <div style={{maxWidth:420,width:"100%",background:C.surface,border:`1px solid ${C.border}`,
-          borderRadius:12,padding:"20px 18px",boxShadow:C.shadow}}>
+          borderRadius:10,padding:"20px 18px",boxShadow:C.shadow}}>
           <div style={{fontSize:16,fontWeight:700,marginBottom:6}}>Er ging iets mis</div>
           <div style={{fontSize:13,color:C.textSub,lineHeight:1.55,marginBottom:12}}>
             De app liep vast bij het tekenen van dit scherm. Je gegevens staan nog gewoon
@@ -1626,7 +1625,7 @@ export class ErrorBoundary extends Component {
           </div>
           <button onClick={()=>window.location.reload()} style={{
             fontFamily:font,fontSize:13,fontWeight:600,cursor:"pointer",width:"100%",
-            padding:"11px 16px",borderRadius:8,border:"none",background:C.purple,color:"#0A0A0A",
+            padding:"11px 16px",borderRadius:8,border:"none",background:C.accent,color:C.onAccent,
           }}>Opnieuw laden</button>
           <button onClick={()=>{
             navigator.clipboard?.writeText(String(this.state.err?.stack||this.state.err));
@@ -1657,7 +1656,7 @@ export class ErrorBoundary extends Component {
                   window.location.reload();
                 }} style={{
                   fontFamily:font,fontSize:12,fontWeight:600,cursor:"pointer",
-                  padding:"8px 12px",borderRadius:8,border:"none",background:C.red,color:"#0A0A0A",
+                  padding:"8px 12px",borderRadius:8,border:"none",background:C.red,color:C.onAccent,
                 }}>Ja, wissen en herladen</button>
                 <button onClick={()=>this.setState({confirm:false})} style={{
                   fontFamily:font,fontSize:12,cursor:"pointer",padding:"8px 12px",borderRadius:8,
@@ -1712,6 +1711,21 @@ export default function App() {
   },[refreshAppsDone]);
 
   useEffect(()=>{ loadAll(); },[loadAll]);
+
+  // Terug op het plan: opnieuw lezen wat je in de apps hebt afgerond.
+  useEffect(()=>{ if(tab==="plan") refreshAppsDone(); },[tab,refreshAppsDone]);
+
+  // De apps staan vast onder de kopbalk; zijn hoogte gaat via een CSS-variabele.
+  const headerRef = useRef(null);
+  useEffect(()=>{
+    const el = headerRef.current;
+    if(!el || typeof ResizeObserver==="undefined") return;
+    const set = ()=>document.documentElement.style.setProperty("--app-header", el.offsetHeight+"px");
+    set();
+    const ro = new ResizeObserver(set);
+    ro.observe(el);
+    return ()=>ro.disconnect();
+  });
 
   // Re-pull from Supabase when the user switches back to this tab.
   // Skip if we just wrote data locally — the Supabase write may still be in flight
@@ -1836,7 +1850,7 @@ export default function App() {
     <div style={{fontFamily:font,background:C.bg,minHeight:"100vh",color:C.text,
       display:"flex",alignItems:"center",justifyContent:"center",padding:20}}>
       <div style={{maxWidth:420,width:"100%",background:C.surface,border:`1px solid ${C.border}`,
-        borderRadius:12,padding:"20px 18px",boxShadow:C.shadow}}>
+        borderRadius:10,padding:"20px 18px",boxShadow:C.shadow}}>
         <div style={{fontSize:16,fontWeight:700,marginBottom:6}}>Geen weken gevonden</div>
         <div style={{fontSize:13,color:C.textSub,lineHeight:1.55,marginBottom:14}}>
           Je weekplan is leeg geraakt. Je routines, oefeningendatabase en de Reps- en Mobiliteit-tab
@@ -1844,26 +1858,6 @@ export default function App() {
         </div>
         <Btn onClick={restartPlan} variant="primary" full>Begin bij week 1</Btn>
       </div>
-    </div>
-  );
-
-  // Reps is een eigen app met eigen navigatie en schermvullende sheets; die
-  // neemt het hele scherm over. De "Plan"-knop in zijn navigatie brengt je terug.
-  if(tab==="reps") return (
-    <div id="reps-root">
-      <RepsTab onExit={()=>{ refreshAppsDone(); setTab("plan"); }} onPersist={persistReps} />
-    </div>
-  );
-
-  if(tab==="mob") return (
-    <div id="mob-root">
-      <MobilityTab onExit={()=>{ refreshAppsDone(); setTab("plan"); }} onPersist={persistMobility} />
-    </div>
-  );
-
-  if(tab==="skills") return (
-    <div id="skills-root">
-      <SkillsTab onExit={()=>{ refreshAppsDone(); setTab("plan"); }} onPersist={persistSkills} />
     </div>
   );
 
@@ -1876,56 +1870,54 @@ export default function App() {
   ];
   const inMore = MORE.find(([id])=>id===tab);
 
+  // Reps, Mobiliteit en Skills zijn eigen apps met hun eigen onderbalk. Ze
+  // vullen het scherm onder de kopbalk, die op elk scherm dezelfde is.
+  const appScreen =
+    tab==="reps"   ? <div id="reps-root"><RepsTab onPersist={persistReps} /></div> :
+    tab==="mob"    ? <div id="mob-root"><MobilityTab onPersist={persistMobility} /></div> :
+    tab==="skills" ? <div id="skills-root"><SkillsTab onPersist={persistSkills} /></div> :
+    null;
+
   return (
     <div style={{fontFamily:font,background:C.bg,minHeight:"100vh",color:C.text}}>
 
-      {/* ── Header */}
-      <div style={{background:C.surface,borderBottom:`1px solid ${C.border}`,position:"sticky",top:0,zIndex:100}}>
+      {/* ── Kopbalk: op elk scherm dezelfde. */}
+      <header ref={headerRef} style={{background:C.bg,borderBottom:`1px solid ${C.border}`,position:"sticky",top:0,zIndex:100,
+        paddingTop:"env(safe-area-inset-top, 0px)"}}>
         <div style={{maxWidth:760,margin:"0 auto"}}>
-          <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"14px 16px 0"}}>
-            <div>
-              <h1 style={{fontSize:18,fontWeight:700,color:C.text,margin:0,letterSpacing:"-0.3px"}}>Grondvorm</h1>
-              <div style={{fontSize:12,color:C.textMuted,marginTop:1}}>Plan · Reps · Mobiliteit · Skills</div>
-            </div>
-            <div style={{display:"flex",gap:8,alignItems:"center"}}>
-              <button onClick={()=>setShowSync(true)} title="Sync code" style={{
-                background:"none",border:`1px solid ${C.border}`,borderRadius:8,
-                padding:"6px 10px",cursor:"pointer",fontSize:13,color:C.textMuted,fontFamily:font,
-                display:"flex",alignItems:"center",gap:4,
+          <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"12px 16px 0"}}>
+            <h1 style={{fontSize:17,fontWeight:700,color:C.text,margin:0,letterSpacing:"-0.2px"}}>Grondvorm</h1>
+            <div style={{display:"flex",gap:12,alignItems:"center"}}>
+              <span style={{fontSize:13,color:C.textMuted,fontVariantNumeric:"tabular-nums"}}>Week {aw.weekNum}</span>
+              <button onClick={()=>setShowSync(true)} title="Synchroniseren" style={{
+                background:"none",border:`1px solid ${C.border}`,borderRadius:6,
+                padding:"5px 9px",cursor:"pointer",fontSize:12,color:C.textSub,fontFamily:font,
+                display:"flex",alignItems:"center",gap:6,
               }}>
-                <span style={{fontSize:14}}>⇄</span>
-                <span style={{fontSize:11,display:supabase?"inline":"none",color:C.green}}>●</span>
+                {supabase&&<span style={{width:6,height:6,borderRadius:3,background:C.accent}} />}
+                Sync
               </button>
-              <Tag color={C.purple} bg={C.purpleLight}>Week {aw.weekNum}</Tag>
             </div>
           </div>
-          {/* Tab bar — vier dagelijkse tabbladen plus één knop voor de rest.
-              De vierde toont de naam van het onderdeel waar je in zit, zodat
-              je ook achter "Meer" ziet waar je bent. */}
-          <div style={{display:"flex",marginTop:6}}>
-            {TABS.map(([id,l])=>(
-              <button key={id} onClick={()=>setTab(id)} style={{
-                flex:1,padding:"10px 4px",background:"none",border:"none",
-                borderBottom:`2px solid ${tab===id?C.purple:"transparent"}`,
-                color:tab===id?C.purple:C.textMuted,
-                cursor:"pointer",fontSize:13,fontFamily:font,fontWeight:tab===id?600:400,
+          {/* Vier dagelijkse tabbladen plus één knop voor de rest. De laatste
+              toont het onderdeel waar je in zit, zodat je ook achter "Meer"
+              ziet waar je bent. */}
+          <nav style={{display:"flex",marginTop:4,padding:"0 4px"}}>
+            {[...TABS.map(([id,l])=>[id,l,tab===id,()=>setTab(id)]),
+              ["more", inMore?inMore[1]:"Meer", !!inMore, ()=>setShowMore(true)]].map(([id,l,on,go])=>(
+              <button key={id} onClick={go} style={{
+                flex:1,padding:"11px 4px 10px",background:"none",border:"none",
+                borderBottom:`2px solid ${on?C.accent:"transparent"}`,
+                color:on?C.text:C.textMuted,
+                cursor:"pointer",fontSize:14,fontFamily:font,fontWeight:on?600:500,
                 transition:"color .15s",whiteSpace:"nowrap",
               }}>{l}</button>
             ))}
-            <button onClick={()=>setShowMore(true)} style={{
-              flex:1,padding:"10px 4px",background:"none",border:"none",
-              borderBottom:`2px solid ${inMore?C.purple:"transparent"}`,
-              color:inMore?C.purple:C.textMuted,
-              cursor:"pointer",fontSize:13,fontFamily:font,fontWeight:inMore?600:400,
-              transition:"color .15s",whiteSpace:"nowrap",
-              display:"flex",alignItems:"center",justifyContent:"center",gap:3,
-            }}>
-              {inMore?inMore[1]:"Meer"}
-              <span style={{fontSize:9,opacity:0.7}}>▾</span>
-            </button>
-          </div>
+          </nav>
         </div>
-      </div>
+      </header>
+
+      {appScreen}
 
       {/* ── Body */}
       <div style={{maxWidth:760,margin:"0 auto",padding:"16px 12px 80px"}}>
@@ -1938,14 +1930,14 @@ export default function App() {
               <span style={{fontSize:12,color:C.textMuted}}>Week</span>
               {weeks.map((w,i)=>(
                 <button key={i} onClick={()=>{setActiveIdx(i);setConfirmCopy(false);}} style={{
-                  width:36,height:36,borderRadius:9,border:`1.5px solid ${safeIdx===i?C.purple:C.border}`,
-                  background:safeIdx===i?C.purple:w.done?C.surfaceAlt:C.surface,
-                  color:safeIdx===i?"#fff":w.done?C.textMuted:C.text,
+                  width:36,height:36,borderRadius:8,border:`1.5px solid ${safeIdx===i?C.accent:C.border}`,
+                  background:safeIdx===i?C.accent:w.done?C.surfaceAlt:C.surface,
+                  color:safeIdx===i?C.onAccent:w.done?C.textMuted:C.text,
                   cursor:"pointer",fontSize:13,fontFamily:font,fontWeight:600,position:"relative",
-                  boxShadow:safeIdx===i?`0 0 0 3px ${C.purple}22`:"none",transition:"all .15s",
+                  transition:"all .15s",
                 }}>
                   {w.weekNum}
-                  {w.done&&<span style={{position:"absolute",top:-3,right:-3,width:10,height:10,borderRadius:"50%",background:C.green,border:`2px solid ${C.bg}`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:6,color:"#fff"}}>✓</span>}
+                  {w.done&&<span style={{position:"absolute",top:-3,right:-3,width:10,height:10,borderRadius:"50%",background:C.accent,border:`2px solid ${C.bg}`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:6,color:C.text}}>✓</span>}
                 </button>
               ))}
             </div>
@@ -1953,7 +1945,7 @@ export default function App() {
             {/* Week title bar */}
             <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"12px 14px",background:C.surface,borderRadius:10,border:`1px solid ${C.border}`,marginBottom:12,boxShadow:C.shadow}}>
               <div style={{fontSize:19,fontWeight:700,color:C.text}}>Week {aw.weekNum}</div>
-              {aw.done&&<Tag color={C.green} bg={C.greenLight}>Afgesloten</Tag>}
+              {aw.done&&<Tag color={C.accent} bg={C.accentSoft}>Afgesloten</Tag>}
             </div>
 
             {/* Vorige week overnemen als startpunt, daarna per dag bijschaven. */}
@@ -1975,7 +1967,7 @@ export default function App() {
                         </div>
                       </div>
                       <Btn onClick={()=>gevuld?setConfirmCopy(true):copyPrevWeek(safeIdx)}
-                        variant="subtle" size="sm">⎘ Overnemen</Btn>
+                        variant="subtle" size="sm">Overnemen</Btn>
                     </div>
                   ):(
                     <div>
@@ -1986,7 +1978,7 @@ export default function App() {
                       <div style={{display:"flex",gap:8,flexWrap:"wrap",alignItems:"center"}}>
                         <button onClick={()=>copyPrevWeek(safeIdx)} style={{
                           fontFamily:font,fontSize:12,fontWeight:600,cursor:"pointer",
-                          padding:"7px 12px",borderRadius:8,border:"none",background:C.purple,color:"#0A0A0A",
+                          padding:"7px 12px",borderRadius:8,border:"none",background:C.accent,color:C.onAccent,
                         }}>Ja, overschrijven</button>
                         <Btn onClick={()=>setConfirmCopy(false)} variant="ghost" size="sm">Annuleer</Btn>
                       </div>
@@ -2006,10 +1998,10 @@ export default function App() {
             {!aw.done&&<WeekEval week={aw} extraDone={autoExtraDone} onSave={n=>closeWeek(safeIdx,n)} />}
 
             {aw.done&&(
-              <div style={{background:C.surface,border:`1px solid ${C.border}`,borderRadius:12,padding:"14px 16px",marginTop:14}}>
+              <div style={{background:C.surface,border:`1px solid ${C.border}`,borderRadius:10,padding:"14px 16px",marginTop:14}}>
                 <div style={{display:"flex",alignItems:"center",gap:6,marginBottom:8}}>
-                  <span style={{width:8,height:8,borderRadius:"50%",background:C.green,display:"inline-block"}} />
-                  <span style={{fontSize:13,fontWeight:600,color:C.green}}>Week afgesloten</span>
+                  <span style={{width:8,height:8,borderRadius:"50%",background:C.accent,display:"inline-block"}} />
+                  <span style={{fontSize:13,fontWeight:600,color:C.accent}}>Week afgesloten</span>
                 </div>
                 {aw.note&&<div style={{fontSize:13,color:C.textSub,fontStyle:"italic",marginBottom:10}}>"{aw.note}"</div>}
               </div>
@@ -2028,14 +2020,14 @@ export default function App() {
           <div>
             <div style={{fontSize:14,fontWeight:600,color:C.textSub,marginBottom:14}}>Afgesloten weken</div>
             {weeks.filter(w=>w.done).length===0&&(
-              <div style={{background:C.surface,border:`1px solid ${C.border}`,borderRadius:12,padding:"32px 20px",textAlign:"center"}}>
+              <div style={{background:C.surface,border:`1px solid ${C.border}`,borderRadius:10,padding:"32px 20px",textAlign:"center"}}>
                 <div style={{fontSize:14,color:C.textMuted}}>Nog geen weken afgesloten.</div>
                 <div style={{fontSize:12,color:C.textMuted,marginTop:4}}>Sluit week 1 af via het Plan-tabblad.</div>
               </div>
             )}
             {[...weeks].reverse().filter(w=>w.done).map(w=>{
               return (
-                <div key={w.weekNum} style={{background:C.surface,border:`1px solid ${C.border}`,borderRadius:12,overflow:"hidden",marginBottom:10,boxShadow:C.shadow}}>
+                <div key={w.weekNum} style={{background:C.surface,border:`1px solid ${C.border}`,borderRadius:10,overflow:"hidden",marginBottom:10,boxShadow:C.shadow}}>
                   <div style={{padding:"12px 14px",borderBottom:`1px solid ${C.border}`}}>
                     <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",gap:8,flexWrap:"wrap"}}>
                       <div>
@@ -2048,8 +2040,8 @@ export default function App() {
                     {DAYS.map(d=>{
                       const day=w.days[d];
                       const hasActivity = day.type==="gym"||day.type==="routine"||day.type==="video";
-                      const col=day.type==="gym"?C.purple:hasActivity?C.green:C.textMuted;
-                      const bg=day.type==="gym"?C.purpleLight:hasActivity?C.greenLight:C.surfaceAlt;
+                      const col=day.type==="gym"?C.accent:hasActivity?C.accent:C.textMuted;
+                      const bg=day.type==="gym"?C.accentSoft:hasActivity?C.accentSoft:C.surfaceAlt;
                       return <span key={d} style={{padding:"3px 8px",borderRadius:5,fontSize:11,fontWeight:500,background:bg,color:col}}>{DAY_SHORT[d]}</span>;
                     })}
                   </div>
@@ -2067,7 +2059,7 @@ export default function App() {
               if(zelfde) return null;
               return (
                 <div style={{marginTop:28,paddingTop:20,borderTop:`1px solid ${C.border}`}}>
-                  <div style={{fontSize:11,fontWeight:700,color:C.textMuted,textTransform:"uppercase",letterSpacing:0.5,marginBottom:8}}>
+                  <div style={{fontSize:11,fontWeight:700,color:C.textMuted,marginBottom:8}}>
                     Back-up gevonden
                   </div>
                   <div style={{fontSize:13,color:C.textSub,lineHeight:1.55,marginBottom:12}}>
@@ -2085,7 +2077,7 @@ export default function App() {
                       <div style={{display:"flex",gap:8,flexWrap:"wrap",alignItems:"center"}}>
                         <button onClick={()=>{ persist(bu.weeks); setActiveIdx(bu.weeks.length-1); setConfirmRestore(false); setTab("plan"); }} style={{
                           fontFamily:font,fontSize:12,fontWeight:600,cursor:"pointer",
-                          padding:"7px 12px",borderRadius:8,border:"none",background:C.purple,color:"#0A0A0A",
+                          padding:"7px 12px",borderRadius:8,border:"none",background:C.accent,color:C.onAccent,
                         }}>Deze terugzetten</button>
                         <Btn onClick={()=>setConfirmRestore(false)} variant="ghost" size="sm">Annuleer</Btn>
                       </div>
@@ -2097,7 +2089,7 @@ export default function App() {
 
             {/* Opnieuw beginnen — alleen de weken, niet je routines of database. */}
             <div style={{marginTop:28,paddingTop:20,borderTop:`1px solid ${C.border}`}}>
-              <div style={{fontSize:11,fontWeight:700,color:C.textMuted,textTransform:"uppercase",letterSpacing:0.5,marginBottom:8}}>
+              <div style={{fontSize:11,fontWeight:700,color:C.textMuted,marginBottom:8}}>
                 Opnieuw beginnen
               </div>
               <div style={{fontSize:13,color:C.textSub,lineHeight:1.55,marginBottom:12}}>
@@ -2111,7 +2103,7 @@ export default function App() {
                   <button onClick={restartPlan} style={{
                     fontFamily:font,fontSize:12,fontWeight:600,cursor:"pointer",
                     padding:"7px 12px",borderRadius:8,border:"none",
-                    background:C.red,color:"#0A0A0A",
+                    background:C.red,color:C.onAccent,
                   }}>
                     Ja, {weeks.length} {weeks.length===1?"week":"weken"} wissen
                   </button>
@@ -2134,10 +2126,10 @@ export default function App() {
               return (
                 <button key={id} onClick={()=>{setTab(id);setShowMore(false);}} style={{
                   display:"block",width:"100%",textAlign:"left",cursor:"pointer",fontFamily:font,
-                  background:actief?C.purpleLight:C.surface,
-                  border:`1px solid ${actief?C.purple:C.border}`,borderRadius:10,padding:"12px 14px",
+                  background:actief?C.accentSoft:C.surface,
+                  border:`1px solid ${actief?C.accent:C.border}`,borderRadius:10,padding:"12px 14px",
                 }}>
-                  <div style={{fontSize:14,fontWeight:600,color:actief?C.purple:C.text}}>{label}</div>
+                  <div style={{fontSize:14,fontWeight:600,color:actief?C.accent:C.text}}>{label}</div>
                   <div style={{fontSize:12,color:C.textMuted,marginTop:2,lineHeight:1.45}}>{uitleg}</div>
                 </button>
               );

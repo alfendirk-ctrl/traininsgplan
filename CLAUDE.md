@@ -75,15 +75,26 @@ only for today's weekday and only in the week that is still open.
 
 ### Design tokens
 
-All colors, shadows, and the shared `inp()` helper for inputs live in `src/tokens.js`
-(the `C` object plus the `font`/`mono` constants), imported by `App.jsx`. Always
-extend these rather than adding ad-hoc color values. The two Tailwind apps do not
-import them.
+`src/tokens.js` is the single design system for all four screens: the warm
+`NEUTRAL` scale (950 = background … 50 = headings), one `ACCENT` (+ `ACCENT_SOFT`,
+`ON_ACCENT`), `DANGER`, the muted categorical colours `CAT` (body regions, day
+focus, session kind), `RADIUS` and the font (Archivo, self-hosted via
+`@fontsource-variable/archivo`, imported in `main.jsx`). `App.jsx` uses them as
+`C`; `tailwind.config.js` imports the same file, so in the Tailwind apps
+`neutral-*`, `accent`, `rounded-xl/2xl` and `font-sans` *are* these tokens. Never
+add ad-hoc hex values: extend `tokens.js`.
+
+Rules of the system: one accent, used for the primary action, the active tab and
+"done"; everything else is neutral. No emoji as icons, no uppercase letter-spaced
+labels (labels are small, sentence case, `font-semibold`, neutral-500), flat
+cards (no shadows), radii 6/8/10.
 
 ### Key component hierarchy
 
-The tab bar is Plan · Reps · Mobiliteit · Skills · Meer; the `Meer` sheet opens Routines,
-Geschiedenis and Database.
+The header with the tab bar (Plan · Reps · Mobiliteit · Skills · Meer) is the same
+on every screen; the `Meer` sheet opens Routines, Geschiedenis and Database. The
+three apps sit below it (their roots are `position: fixed` from `--app-header`, the
+header height measured in `App`) and have no back button of their own.
 
 ```
 ErrorBoundary         – in App.jsx, wrapped around <App/> in main.jsx
@@ -99,8 +110,8 @@ App                   – loads data, owns weeks[] and db state
 └── Sheet             – the shared bottom sheet (Meer, DbModal, SyncModal, …)
 ```
 
-`RepsTab`, `MobilityTab` and `SkillsTab` are self-contained apps in their own files. Each takes
-over the whole screen (`#reps-root` / `#mob-root` / `#skills-root` in `index.css`), is styled with
+`RepsTab`, `MobilityTab` and `SkillsTab` are self-contained apps in their own files. Each fills
+the screen below the shared header (`#reps-root` / `#mob-root` / `#skills-root` in `index.css`), is styled with
 Tailwind instead of the inline `C` tokens, and persists through its own storage key
 plus an `onPersist` callback that writes to Supabase.
 
@@ -113,11 +124,10 @@ and anon key coming from repository secrets at build time.
 
 ### Styling
 
-The whole app is dark. The palette lives in `C` in `src/tokens.js`; changing it
-there recolours Plan, Routines, History and Database at once. Buttons that sit on
-an accent colour use dark text (`#0A0A0A`), not white — the accents are light.
-`src/index.css` carries the document background and the placeholder colour, plus
-the app-shell rules for the three app roots. Tailwind's preflight is off
+The whole app is dark and uses only the tokens above. Buttons on the accent use
+`ON_ACCENT` (dark) text. `src/index.css` carries the document background, font and
+placeholder colour (via `theme()`), plus the app-shell rules for the three app roots.
+Tailwind's preflight is off
 (`tailwind.config.js`) because a global reset would silently restyle the inline
 App; the resets those apps need are scoped to their own root with `:where()`.
 That includes `border-style: solid` on every element — without it a `border`
