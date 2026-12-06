@@ -178,6 +178,58 @@ const EX = {
     avoid: ["Rondrollen van de onderrug onderaan."],
   },
 
+  pancakehinge: {
+    name: "Staande pancake-hinge", region: "hip", role: "open", unit: "reps", perSide: false, base: 10,
+    secPerRep: 8, q: "standing pancake hinge adductor stretch",
+    levels: {
+      easier:   { name: "Handen op een stoel, minder breed", f: 1.2 },
+      standard: { name: "Handen vrij, voeten wijd", f: 1 },
+      harder:   { name: "Voeten wijder, daarna langzaam van links naar rechts schuiven", f: 0.8 },
+    },
+    setup: "Sta met je voeten wijd, breder dan je denkt, tenen licht naar buiten. Hier kunnen je liezen loslaten zonder dat ze je gewicht dragen.",
+    how: [
+      "Scharnier vanuit je heup naar voren met een vlakke rug.",
+      "Stop bij de eerste weerstand, net vóór het branden, en hou 5 seconden vast.",
+      "Kom iets terug en probeer bij de volgende een fractie dieper te gaan.",
+    ],
+    cues: ["De eerste weerstand is het doel, niet de pijngrens.", "Eerst staand ruimte maken, dan pas op de grond."],
+    avoid: ["Doorduwen in een scherpe, brandende rek aan de binnenkant van je dijen."],
+  },
+  hipswitch: {
+    name: "90/90-wissel", region: "hip", role: "prep", unit: "reps", perSide: true, base: 16,
+    secPerRep: 4, q: "90 90 hip switch",
+    levels: {
+      easier:   { name: "Handen achter je op de grond", f: 1.2 },
+      standard: { name: "Handen los, romp rechtop", f: 1 },
+      harder:   { name: "Na elke wissel 5 tellen blijven zitten op je stugste kant", f: 0.8 },
+    },
+    setup: "Zit op de grond met beide knieën 90 graden gebogen: één been voor je, één achter je.",
+    how: [
+      "Draai beide benen langzaam naar de andere kant, zodat het voorste been het achterste wordt.",
+      "Hou je romp rechtop en de knieën uit elkaar.",
+      "Elke draai is één herhaling. Blijf heen en weer gaan.",
+    ],
+    cues: ["Langzaam, en voel beide heupen draaien.", "Moet je aan één kant je heup optillen? Dan is dat de kant die het meeste werk nodig heeft."],
+    avoid: ["Met vaart omzwaaien."],
+  },
+  hipflexlift: {
+    name: "Heupbuiger-lift, zittend", region: "hip", role: "load", unit: "reps", perSide: true, base: 16,
+    secPerRep: 5, q: "seated leg lift hip flexor compression",
+    levels: {
+      easier:   { name: "Knie iets gebogen, handen naast je heupen", f: 1.2 },
+      standard: { name: "Benen gestrekt, handen niet gebruiken", f: 1 },
+      harder:   { name: "Met een enkelgewicht", f: 0.8 },
+    },
+    setup: "Zit rechtop op de grond met je benen gestrekt voor je.",
+    how: [
+      "Til zonder je handen te gebruiken één hiel een of twee centimeter van de grond.",
+      "Hou 3 seconden vast.",
+      "Laat langzaam zakken en wissel van been.",
+    ],
+    cues: ["Een paar centimeter is genoeg. Rechtop blijven zitten is belangrijker dan hoogte.", "Kramp betekent dat de spier werkt in een stand die hij niet gewend is. Even uitrekken en opnieuw."],
+    avoid: ["Achterover leunen om je been hoger te krijgen."],
+  },
+
   /* ── HAMSTRINGS ───────────────────────────────────────────── */
   floss: {
     name: "Morning Floss", region: "hamstring", role: "prep", unit: "reps", perSide: true, base: 16,
@@ -264,8 +316,26 @@ const EX = {
       "Laat je hoofd en armen hangen en zak zo ver als je rustig komt.",
       "Rol in dezelfde volgorde weer omhoog, onderste wervel het laatst.",
     ],
-    cues: ["Tien seconden omlaag, tien omhoog. Tempo is de hele oefening.", "Licht beginnen en pas opbouwen als het soepel gaat."],
+    cues: ["Tien seconden omlaag, tien omhoog. Tempo is de hele oefening.", "Onderaan 2 tellen hangen: daar wordt de hamstring onder belasting langer.", "Licht beginnen en pas opbouwen als het soepel gaat."],
     avoid: ["Zwaar gewicht of haast. Bij rugklachten: overslaan en bij de pancake blijven."],
+  },
+
+  straddlereach: {
+    name: "Actieve spreidzit-reik", region: "hamstring", role: "load", unit: "reps", perSide: false, base: 8,
+    secPerRep: 6, q: "active straddle reach pancake",
+    levels: {
+      easier:   { name: "Zittend op een kussen, minder breed", f: 1.2 },
+      standard: { name: "Op de grond, zo breed als prettig", f: 1 },
+      harder:   { name: "Breder, en onderaan 5 tellen vasthouden", f: 0.8 },
+    },
+    setup: "Zit in je breedste spreidzit die nog prettig is. Dit zet de pancake om in iets wat je kunt besturen.",
+    how: [
+      "Kantel je bekken naar voren, alsof je je riemgesp naar de grond laat wijzen.",
+      "Reik met beide armen zo ver mogelijk naar voren, met een lange rug.",
+      "Hou 3 seconden vast op je verste punt en kom weer omhoog.",
+    ],
+    cues: ["Actief blijven: niet inzakken en hangen.", "De reik komt uit je heup, niet uit je rug."],
+    avoid: ["Met een bolle rug naar voren hangen."],
   },
 
   /* ── RUG ──────────────────────────────────────────────────── */
